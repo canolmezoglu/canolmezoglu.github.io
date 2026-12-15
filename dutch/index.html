@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Woorden">
+<meta name="theme-color" content="#1d3f8f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Dutch B1 woorden</title>
+<meta name="claude:search" content="A vocabulary trainer for the Link+ A2-B1 Dutch course, themes 9 to 15, with 28 word lists. You follow a week-by-week study plan, meet new words as flashcards and take spaced-repetition quizzes (multiple choice, typing, de or het) while progress is tracked per word. It looks like a Delft-blue card box with white cards and an orange accent; also known as a Leitner box, flashcard app or woordtrainer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study tool: calm, clear, encouraging
+   IDEA a Dutch school word-card box (Leitner box) in Delft blue
+   PICTURE the card box: six compartments whose white card stacks grow as words move toward "known"
+   COLOUR white ground, Delft blue band dominant, pale tile blue support, orange accent for the next action
+   TYPE Archivo display + Source Sans 3 text
+   LAYOUT blue band with title, card box and today's card; tabs; panels. Phone: title, box, today, tabs */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1224);--ink:light-dark(#0f1a33,#e6ecf8);--mut:light-dark(#566079,#9aa7c2);--band:light-dark(#1d3f8f,#13234a);--boxc:light-dark(#132c66,#0a1530);--blue:light-dark(#1d3f8f,#8eaeff);--tile:light-dark(#eaf0fb,#141f3b);--line:light-dark(#d3dcee,#26345a);--or:#ff7a00;--ok:light-dark(#11733a,#5fd38d);--bad:light-dark(#b8241b,#ff8178)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+.band{padding:clamp(20px,3.5vw,44px) max(5vw,16px)}
+.top.band{padding-top:max(clamp(20px,3.5vw,44px),calc(env(safe-area-inset-top) + 10px))}
+body{padding-bottom:env(safe-area-inset-bottom)}
+.bk textarea{width:100%;min-height:90px;font:14px/1.4 ui-monospace,monospace;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--tile);color:var(--ink)}
+.tabs button{flex:none}
+.bk .typ input{font-size:16px}
+.btn.sm{min-height:36px;padding:4px 10px;font-size:14px;margin-left:6px}
+.trl{list-style:none;margin:0;padding:0}.tri{border-top:1px solid var(--line);padding:10px 0}.trq{font-size:18px;overflow-wrap:anywhere}.trd{font-size:14px;margin-top:2px}
+.trm{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;margin-top:4px}
+.zs{font:600 clamp(22px,3.6vw,30px)/1.3 "Source Sans 3",sans-serif;margin:18px 0 6px}.zs u{display:inline-block;min-width:4em;border-bottom:3px solid var(--or);text-decoration:none}
+.wrap{max-width:1240px;margin:0 auto}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--band);color:#fff}
+.hd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:8px 24px;margin-bottom:22px}
+.hd h1{font-size:clamp(32px,4.4vw,46px);font-weight:800}
+.hd p{margin:6px 0 0;color:#c9d6f4}
+.sync{font-size:14px;color:#c9d6f4;display:flex;align-items:center;gap:8px}
+.sync i{width:9px;height:9px;border-radius:50%;background:#9aa7c2;display:inline-block}
+.sync.ok i{background:#5fd38d}.sync.err i{background:#ff8178}.sync.local i{background:#ffc16b}
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(18px,3vw,36px);align-items:stretch}
+.box{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;height:250px;padding:12px 12px 0;background:var(--boxc);border-radius:12px 12px 4px 4px;box-shadow:inset 0 2px 0 rgba(255,255,255,.12),0 18px 0 -10px rgba(0,0,0,.25)}
+.cmp{display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;background:rgba(0,0,0,.22);border-radius:6px 6px 0 0;padding:0 6px}
+.cnt{font:800 clamp(16px,2.2vw,22px)/1 Archivo,sans-serif;text-align:center;padding:6px 0;font-variant-numeric:tabular-nums}
+.stk{background:repeating-linear-gradient(0deg,#fff 0 5px,#b9c9ee 5px 6px);border-radius:3px 3px 0 0;transition:height .6s ease;min-height:4px}
+.cmp.k .stk{background:repeating-linear-gradient(0deg,#fff 0 5px,#ffb46b 5px 6px)}
+.lip{position:absolute;left:0;right:0;bottom:0;height:34px;background:linear-gradient(#2a4ea3,var(--boxc));border-top:1px solid rgba(255,255,255,.25);border-radius:0 0 4px 4px}
+.lbls{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;padding:8px 12px 0;font-size:13px;color:#c9d6f4;text-align:center;line-height:1.25}
+.lbls b{display:block;color:#fff;font-weight:700}
+.today{background:var(--bg);color:var(--ink);border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:14px}
+.today h2{font-size:22px}
+.nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.nums div{background:var(--tile);border-radius:10px;padding:12px 14px}
+.nums b{display:block;font:800 clamp(30px,4vw,40px)/1 Archivo,sans-serif;font-variant-numeric:tabular-nums}
+.nums span{font-size:14px;color:var(--mut)}
+.from{font-size:15px;color:var(--mut);margin:0}
+.go{background:var(--or);color:#1d0e00;border:0;border-radius:10px;min-height:52px;padding:10px 20px;font:700 18px/1 "Source Sans 3",sans-serif}
+.go:hover{filter:brightness(1.06)}.go:disabled{opacity:.5;cursor:default}
+.quota{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut);flex-wrap:wrap}
+.quota select{min-height:36px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:2px 8px;font-size:16px}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}.box{height:200px}}
+@media(max-width:460px){.lbls{font-size:12px;padding-inline:6px;gap:4px}.box{gap:4px;padding-inline:6px}.cmp{padding:0 3px}}
+</style>
+<section class="top band"><div class="wrap">
+  <div class="hd">
+    <div><h1>Dutch B1 woorden</h1><p id="sub">Link+ A2–B1 · Thema 9–15 · 28 woordenlijsten, 698 woorden</p></div>
+    <div class="sync" id="sync"><i></i><span>Laden…</span></div>
+  </div>
+  <div class="grid">
+    <div>
+      <div class="box" id="box"></div>
+      <div class="lbls"><div><b>Nieuw</b>nog niet gezien</div><div><b>Bak 1</b>morgen</div><div><b>Bak 2</b>na 2 dagen</div><div><b>Bak 3</b>na 4 dagen</div><div><b>Bak 4</b>na 8 dagen</div><div><b>Bak 5</b>gekend · 3 wkn</div></div>
+    </div>
+    <div class="today" id="today"></div>
+  </div>
+</div></section>
+
+<style>
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);padding:0 max(5vw,16px);overflow-x:auto}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:14px 14px 11px;font-weight:700;color:var(--mut);white-space:nowrap;min-height:48px}
+.tabs button[aria-selected=true]{color:var(--blue);border-color:var(--blue)}
+.panel{display:none}.panel.on{display:block}
+.btn{background:var(--tile);border:1px solid var(--line);border-radius:9px;min-height:44px;padding:8px 14px;font-weight:600}
+.btn:hover{border-color:var(--blue)}
+.btn.pri{background:var(--blue);color:var(--bg);border-color:var(--blue)}
+.tag{display:inline-block;font-size:13px;font-weight:700;border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:2px}
+.tag.x{background:#ffe2c4;color:#7a3700}.tag.e{background:var(--tile);color:var(--blue);border:1px solid var(--line)}
+.bar{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--tile)}
+.bar i{display:block;height:100%}.bar .k{background:var(--blue)}.bar .l{background:color-mix(in srgb,var(--blue) 35%,transparent)}
+.spk{display:none;background:none;border:0;padding:4px;margin-left:6px;color:var(--blue);vertical-align:middle;min-width:36px;min-height:36px;align-items:center;justify-content:center;border-radius:8px}
+.tts .spk{display:inline-flex}.spk:hover{background:var(--tile)}
+.muted{color:var(--mut)}
+h2.sec{font-size:clamp(24px,3vw,32px);margin-bottom:6px}
+</style>
+<nav class="tabs" role="tablist">
+  <button role="tab" data-a="tab" data-t="oefen" aria-selected="true">Oefenen</button>
+  <button role="tab" data-a="tab" data-t="plan" aria-selected="false">Plan</button>
+  <button role="tab" data-a="tab" data-t="woorden" aria-selected="false">Lijsten</button>
+  <button role="tab" data-a="tab" data-t="vertaal" aria-selected="false">Vertalen</button>
+  <button role="tab" data-a="tab" data-t="voortgang" aria-selected="false">Voortgang</button>
+</nav>
+
+<style>
+.card{max-width:760px;margin:0 auto;background:var(--tile);border-radius:16px;padding:clamp(20px,4vw,36px)}
+.prog{height:6px;background:var(--line);border-radius:3px;margin-bottom:18px;overflow:hidden}.prog i{display:block;height:100%;background:var(--or);transition:width .3s}
+.ctx{font-size:14px;color:var(--mut);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.q{font:800 clamp(30px,5vw,46px)/1.1 Archivo,sans-serif;letter-spacing:-.02em;margin:18px 0 6px;overflow-wrap:anywhere}
+.ask{color:var(--mut);margin:0 0 18px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opt{text-align:left;background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:12px 14px;min-height:56px;font-size:17px;display:flex;gap:10px;align-items:center}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt small{color:var(--mut);font-weight:700;min-width:1em}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg))}.opt.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--bg))}
+.opt:disabled{cursor:default}
+.typ{display:flex;gap:10px;flex-wrap:wrap}
+.typ input{flex:1 1 220px;min-height:52px;border:2px solid var(--line);border-radius:10px;padding:8px 14px;font-size:20px;background:var(--bg)}
+.fb{margin-top:16px;padding:14px 16px;border-radius:10px;background:var(--bg);border-left:0}
+.fb.ok{box-shadow:inset 0 0 0 2px var(--ok)}.fb.bad{box-shadow:inset 0 0 0 2px var(--bad)}
+.fb b.h{display:block;font-size:18px}.fb.ok b.h{color:var(--ok)}.fb.bad b.h{color:var(--bad)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center}
+.flip{background:var(--bg);border-radius:12px;padding:22px;margin:10px 0;text-align:center;font-size:22px}
+.build{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;margin-top:22px}
+.wk{border-top:1px solid var(--line);padding:10px 0}
+.wk h3{font-size:16px;margin-bottom:6px}
+.chk{display:flex;flex-wrap:wrap;gap:6px}
+.chk label{display:flex;align-items:center;gap:6px;background:var(--tile);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:15px;cursor:pointer;min-height:40px}
+.chk input{width:18px;height:18px;accent-color:var(--blue)}
+.fld{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;font-weight:600}
+.fld select{min-height:44px;border:1px solid var(--line);border-radius:9px;background:var(--bg);padding:6px 10px;font-size:16px;font-weight:400}
+.side{background:var(--tile);border-radius:14px;padding:18px;align-self:start}
+@media(max-width:760px){.build{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.opts{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main class="band"><div class="wrap">
+<section class="panel on" id="p-oefen"></section>
+
+<style>
+.note{background:var(--tile);border-radius:12px;padding:14px 18px;margin:14px 0 22px;max-width:900px}
+.note p{margin:4px 0}
+.weeks{display:flex;flex-direction:column}
+.wr{display:grid;grid-template-columns:110px minmax(0,1fr);gap:18px;padding:16px 12px;border-top:1px solid var(--line)}
+.wr.cur{background:color-mix(in srgb,var(--blue) 9%,var(--bg));border-radius:12px;border-top-color:transparent}
+.wn{font:800 28px/1 Archivo,sans-serif}.wn small{display:block;font:400 14px/1.3 "Source Sans 3",sans-serif;color:var(--mut);margin-top:6px}
+.wt{font-weight:700;margin-bottom:8px}
+.ls{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.li{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.li .t{font-weight:600;line-height:1.3}.li .m{display:flex;justify-content:space-between;font-size:14px;color:var(--mut);gap:8px}
+.li .acts{display:flex;gap:6px;flex-wrap:wrap}.li .acts button{min-height:36px;padding:4px 10px;font-size:14px}
+@media(max-width:520px){.wr{grid-template-columns:minmax(0,1fr);gap:8px}}
+</style>
+<section class="panel" id="p-plan"></section>
+
+<style>
+.filt{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.filt select,.filt input{min-height:44px;border:1px solid var(--line);border-radius:9px;background:var(--bg);padding:6px 12px;font-size:16px}
+.filt input{flex:1 1 220px}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:14px;color:var(--mut);font-weight:600}
+.dots{white-space:nowrap;letter-spacing:2px;color:var(--blue);font-size:13px}
+.lh{display:flex;justify-content:space-between;align-items:end;gap:10px;flex-wrap:wrap;margin:26px 0 6px}
+.lh h3{font-size:20px}
+@media(max-width:600px){table{font-size:15px}th,td{padding:7px 4px}.hide-s{display:none}}
+</style>
+<section class="panel" id="p-woorden"></section>
+
+<style>
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin:16px 0 26px}
+.kpis div{background:var(--tile);border-radius:12px;padding:14px 16px}
+.kpis b{display:block;font:800 clamp(28px,3.5vw,36px)/1 Archivo,sans-serif;font-variant-numeric:tabular-nums}
+.kpis span{font-size:14px;color:var(--mut)}
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px}
+.pl{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 3.5em;gap:10px;align-items:center;padding:5px 0;font-size:15px}
+.pl .n{text-align:right;font-variant-numeric:tabular-nums;color:var(--mut)}
+.heat{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;max-width:360px}
+.heat i{aspect-ratio:1;border-radius:4px;background:var(--tile);display:block}
+.wl td:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}.pl{grid-template-columns:minmax(0,9em) minmax(0,1fr) 3em}}
+</style>
+<section class="panel" id="p-vertaal"></section>
+<section class="panel" id="p-voortgang"></section>
+</div></main>
+
+<script>
+{
+const RAW=`## T9-1|Een veilige werkomgeving
+aanspreken|to talk to
+alarm, het|alarm, the
+beheer, het|management, the
+beveiligen|to safeguard
+beveiliger, de|security guard, the
+beveiliging‚ de|security, the
+bewaken|to guard
+bezoeker, de|visitor, the
+bord, het|sign, the
+discriminatie, de|discrimination, the
+goedkeuring, de|approval, the
+hulpverlener, de|first responder, the
+intimidatie, de|harassment, the
+kalm|calm
+nood, de|emergency, the
+omgangsvorm, de|social behaviour, the
+ongewenst|unwanted
+opslaan|to store
+pesten|to bully
+protocol, het|protocol, the
+seksueel|sexual
+toegankelijk|accessible
+toezicht, het|supervision, the
+uitsluitend|only
+verdacht|suspicious
+verlies, het|loss, the
+vertrouwenspersoon, de|confidential adviser, the
+## T9-2|Zo houden we de buurt veilig
+(buurt)preventie, de|(neighbourhood) watch, the
+alert|alert
+bedreigen|to threaten
+beroven|to rob
+criminaliteit, de|crime, the
+crimineel, de|criminal, the
+dader, de|offender, the
+dierbaar|beloved
+drugs, de|drugs, the
+dwingen|to force
+hangjongeren, de|loitering youths, the
+inbreken|to burgle
+juwelier, de|jeweller, the
+misdrijf, het|felony, the
+onschuldig|innocent
+overval, de|robbery, the
+pistool, het|gun, the
+puinhoop, de|mess, the
+steen, de|stone, the
+tak, de|branch, the
+vernieling, de|vandalism, the
+zich aansluiten|to join
+zonnebril, de|sunglasses, the
+## T9-3|Een gevaar op de weg
+aanrijding, de|collision, the
+afslag, de|exit, the
+automobilist, de|driver of a car, the
+breed|wide
+brug, de|bridge, the
+chauffeur, de|driver, the
+gas geven|to accelerate
+gevaar, het|danger, the
+gordel, de|seatbelt, the
+instructeur, de|instructor, the
+maximum, het|maximum, the
+oppassen|to watch out
+remmen|to brake
+rotonde, de|roundabout, the
+schakelen|to shift gears
+smal|narrow
+stuur, het|steering wheel, the
+tanken|to fill up (with fuel)
+tankstation, het|petrol station, the (US: gas station, the)
+theorie, de|theory, the
+tot|until
+uitdelen|to hand out
+versnelling, de|gear, the
+voorgaan|to go ahead
+voorrang, de|right of way, the
+vooruit|forward
+vrachtwagen, de|truck, the
+## T9-4|Water als vriend en vijand
+besluit, het|decision, the
+diep|deep
+EHBO, de|first aid, the
+gedeelte, het|part, the
+gigantisch|gigantic
+herkomst, de|origin, the
+informeren|to inform
+oceaan, de|ocean, the
+ontspanning, de|relaxation, the
+redden|to rescue
+schitterend|gorgeous
+strandwacht, de|lifeguard, the
+stressvol|stressful
+stroming, de|current, the
+surfen|to surf
+verdrinken|to drown
+vermist|missing
+vijand, de|enemy, the
+vijver, de|pond, the
+zeilen|to sail
+zich gedragen|to behave oneself
+zwemdiploma, het|swimming diploma, the
+zwemles, de|swimming lesson, the
+## T10-1|Hij houdt alles bij
+aanraken|to touch
+alternatief, het|alternative, the
+belangstelling, de|interest, the
+bijhouden|to track
+conservatief|conservative
+cynisch|cynical
+daten|to date
+doorsturen|to send on
+gebruiksvriendelijk|user-friendly
+geregeld|regularly
+grafiek, de|graph, the
+instellen|to set up
+kaart, de|map, the
+meten|to measure
+navigatie, de|navigation, the
+nostalgisch|nostalgic
+nut, het|use(fulness), the
+opname, de|recording, the
+scherp|sharp
+staren|to stare
+testen|to test
+toegeven|to admit
+toestel, het|apparatus, the
+vernieuwing, de|innovation, the
+wantrouwen, het|mistrust, the
+## T10-2|Veilig online
+afzender, de|sender, the
+besmetten|to infect
+bevatten|to contain
+bijlage, de|attachment, the
+filter, de|filter, the
+fraude, de|fraud, the
+gebruikmaken van|to use
+gewelddadig|violent
+invoeren|to enter
+minderjarig|underage
+misbruiken|to abuse
+nep|fake
+ongepast|inappropriate
+plegen|to commit
+raadplegen|to consult
+stichting, de|foundation, the
+teken, het|character, the
+uitloggen|to log out
+vals|false
+variatie, de|variation, the
+vermijden|to avoid
+verwijderen|to delete
+virus, het|virus, the
+voorlichting, de|information, the
+zoekmachine, de|search engine, the
+zolang|as long as
+## T10-3|Hij doet het nog steeds niet
+aangezien|since
+balie, de|reception desk, the
+beleid, het|policy, the
+bijwonen|to attend
+directie, de|management, the
+dringend|urgent
+foutmelding, de|error message, the
+frustrerend|frustrating
+gezeur, het|nonsense, the
+handleiding, de|manual, the
+herstellen|to restore
+onjuist|incorrect
+ontbreken|to lack
+opstarten|to start up
+poging, de|attempt, the
+puur|pure
+recent|recently
+sessie, de|session, the
+standaard|standard
+uitleg, de|explanation, the
+vereist|required
+verschijnen|to appear
+verspilling, de|waste, the
+vlug|quickly
+vooruit|forward
+## T10-4|Wat doen we straks nog zelf?
+afname, de|decline, the
+arm|poor
+armoede, de|poverty, the
+bedreiging, de|threat, the
+beïnvloeden|to affect
+conclusie, de|conclusion, the
+eigenschap, de|characteristic, the
+fabriek, de|factory, the
+intelligent|intelligent
+kunstmatig|artificial
+landbouw, de|agriculture, the
+lever, de|liver, the
+menselijk|human
+nier, de|kidney, the
+orgaan, het|organ, the
+produceren|to produce
+productie, de|production, the
+robot, de|robot, the
+solidariteit, de|solidarity, the
+technologisch|technological
+tekort, het|shortage, the
+toekomstig|future
+tolerantie, de|tolerance, the
+uitvinding, de|invention, the
+voedsel, het|food, the
+## T11-1|Zorg begint bij de huisarts
+bezeren|to hurt
+binnenkant, de|inside, the
+blessure, de|injury, the
+buigen|to bend
+diagnose, de|diagnosis, the
+fysiotherapeut, de|physiotherapist, the
+gezwollen|swollen
+kneuzen|to bruise
+leunen|to lean (on)
+nader|further
+oefening, de|exercise, the
+pijnlijk|painful
+plannen|to plan
+rusten|to rest
+strekken|to stretch
+verbetering, de|improvement, the
+verminderen|to lessen
+verwijzen|to refer
+vocht, het|fluid, the
+voorschrijven|to prescribe
+zich verplaatsen|to move
+## T11-2|Praat erover
+afkomen van|to get rid of
+balans, de|balance, the
+beschouwen|to consider
+combinatie, de|combination, the
+concentratie, de|concentration, the
+crisis, de|crisis, the
+definitie, de|definition, the
+depressief|depressed
+enkel(e)|a few
+erfelijkheid, de|heredity, the
+factor, de|factor, the
+frequent|frequent
+gebrek, het|lack, the
+hoop, de|hope, the
+ingrijpend|drastic
+levensstijl, de|lifestyle, the
+oordeel, het|opinion, the
+overkomen|to happen
+relativeren|to put into perspective
+rouw, de|mourning, the
+schaamte, de|shame, the
+slapeloosheid, de|insomnia, the
+stoornis, de|disorder, the
+symptoom, het|symptom, the
+traumatisch|traumatic
+voeding, de|nutrition, the
+volop|greatly
+werkelijkheid, de|reality, the
+essentieel|essential
+## T11-3|Heb ik een tandartsverzekering nodig?
+bacterie, de|bacterium, the
+beoordelen|to assess
+beugel, de|braces, the
+bloeden|to bleed
+chirurg, de|surgeon, the
+gebit, het|teeth, the
+jarenlang|for years
+kaak, de|jaw, the
+kies, de|molar, the
+mondhygiënist, de|dental hygienist, the
+naar|unpleasant
+ontsteking, de|inflammation, the
+ontstoken|inflamed
+opereren|to perform surgery
+orthodontist, de|orthodontist, the
+schuin|under an angle
+tandenstoker, de|toothpick, the
+tandpasta, de|toothpaste, the
+tandsteen, het|tartar, the
+tandvlees, het|gums, the
+tenzij|unless
+trauma, het|trauma, the
+trekken|to pull
+verstandskies, de|wisdom tooth, the
+verwijsbrief, de|referral letter, the
+## T11-4|Een gezonde levensstijl
+atleet, de|athlete, the
+calorie, de|calorie, the
+cruciaal|crucial
+daadwerkelijk|actually
+dieet, het|diet, the
+diëtist, de|dietician, the
+energiek|energetic
+functioneren|to function
+geobsedeerd|obsessed
+gestrest|stressed
+kwestie, de|matter, the
+meditatie, de|meditation, the
+obsessie, de|obsession, the
+opleveren|to cause
+overgewicht, het|obesity, the
+productief|productive
+recept, het|recipe, the
+samenvatten|to summarize
+suf|drowsy
+tellen|to count
+vitamine, de|vitamin, the
+zich afvragen|to wonder
+zich bezighouden|to busy oneself
+zich ontspannen|to relax
+## T12-1|Graag wil ik solliciteren
+aanspreken|to talk to
+begeleider, de|supervisor, the
+begeleiding, de|guidance, the
+beginnend|starting
+beheersen|to be proficient in
+beschikken over|to have
+beschrijving, de|description, the
+bijvoegen|to attach
+competentie, de|competence, the
+enthousiasme, het|enthusiasm, the
+flexibiliteit, de|flexibility, the
+gedurende|during
+gelegenheid, de|opportunity, the
+humor, de|humour, the
+inclusief|including
+natuurkunde, de|physics, the
+onderbouw, de|junior classes of secondary education, the
+onderbreken|to cut short
+opzetten|to set up
+overdragen|to transfer
+persoonlijkheid, de|personality, the
+project, het|project, the
+relevant|relevant
+toelichten|to explain
+voortzetten|to continue
+wijze, de|manner, the
+wo, het|university education, the
+zich inleven|to empathize
+## T12-2|Waarom ben je geschikt voor deze functie?
+aangenaam|pleased
+administratief|administrative
+begrijpelijk|understandable
+brugklas, de|first year of secondary education, the
+concreet|concrete
+coördinator, de|coordinator, the
+creëren|to create
+grotendeels|largely
+inlichten|to inform
+kandidaat, de|candidate, the
+kennismaken|to meet
+komst, de|coming
+leider, de|leader, the
+nadat|after
+natuurlijk|natural
+opstellen|to draw up
+orde, de|order, the
+overeenkomen|to be the same
+procedure, de|procedure, the
+scheikunde, de|chemistry, the
+uitkomst, de|outcome, the
+voorafgaand|prior (to)
+wellicht|maybe
+zwak|weak
+## T12-3|Werk je al lang hier?
+aankondiging, de|announcement, the
+aanwezigheid, de|presence, the
+aarzelen|to hesitate
+achterin|at the back
+bevallen|to like
+dossier, het|file, the
+etage, de|floor, the
+exact|exactly
+indelen|to arrange
+kapstok, de|coat rack, the
+kopiëren|to copy
+opbergen|to store
+printen|to print
+printer, de|printer, the
+schoolbord, het|blackboard, the
+schuiven|to move (around)
+uitkijken naar|to look forward to
+verderop|further down
+voorin|in the front
+voorstellen|to suggest
+## T12-4|Ik ben mijn eigen baas
+afkeer, de|aversion, the
+doorgaans|usually
+gekoeld|refrigerated
+handel, de|trade, the
+importeren|to import
+industrie, de|industry, the
+industrieterrein, het|industrial zone, the
+investeren|to invest
+kracht, de|power, the
+kruid, het|herb, the
+langzamerhand|gradually
+omzet, de|turnover, the
+onderneming, de|business, the
+oprichten|to set up
+pand, het|building, the
+rondlopen|to walk around
+sector, de|sector, the
+slachten|to slaughter
+slachthuis, het|abattoir, the
+slagerij, de|butcher shop, the
+subsidie, de|subsidy, the
+telefoontje, het|phone call, the
+vel, het|skin, the
+verslaving, de|addiction, the
+waarmaken|to realize
+winst, de|profit, the
+woedend|furious
+zonsopgang, de|sunrise, the
+## T13-1|Het is prettig om zo te werken
+aanhef, de|salutation, the
+beledigen|to insult
+benaderen|to approach
+bevriend|to be friends with
+concurrent, de|competitor, the
+consultant, de|consultant, the
+desondanks|nevertheless
+gastvrij|hospitable
+gepast|appropriate
+gunnen|to decide to give
+hiërarchisch|hierarchical
+hiervoor|prior to this
+hoofd, het|head, the
+inleiding, de|introduction, the
+kritiek, de|criticism, the
+kwetsend|hurtful
+nuance, de|nuance, the
+onbegrijpelijk|incomprehensible
+onbewust|unconsciously
+personeelsuitje, het|staff outing, the
+sarcasme, het|sarcasm, the
+transparant|transparent
+transport, het|transport, the
+uiten|to express
+vakbond, de|union, the
+vergaderen|to have a meeting
+voortdurend|continuously
+zich verheugen op|to look forward to
+## T13-2|Ik ga er beter op letten
+betrokken|involved
+correct|correct
+corrigeren|to correct
+doorwerken|to continue working
+evalueren|to evaluate
+feedback, de|feedback, the
+georganiseerd|organized
+getal, het|number, the
+houding, de|attitude, the
+krap|tight
+namens|on behalf of
+ontevreden|dissatisfied
+ontkennen|to deny
+opengaan|to open
+serveerster, de|waitress, the
+spelfout, de|spelling error, the
+spelling, de|spelling, the
+tempo, het|pace, the
+terecht|justified
+vandaar|therefore
+verbeterpunt, het|area for improvement, the
+verslag, het|report, the
+verwisselen|to mix up
+wijzen|to point out
+zich vergissen|to make a mistake
+zorgvuldig|careful
+## T13-3|Daar heb ik recht op
+accountant, de|accountant, the
+afwijken|to deviate
+beloning, de|pay, the
+bewijzen|to prove
+compenseren|to compensate
+compromis, het|compromise, the
+effectief|effective
+exclusief|excluding
+fenomeen, het|phenomenon, the
+geconcentreerd|concentrated
+indienen|to submit
+motiveren|to motivate
+norm, de|norm, the
+overuren, de|overtime, the
+per se|no matter what
+personeel, het|personnel, the
+raadplegen|to consult
+reclamebureau, het|advertising agency, the
+standaard, de|norm, the
+thuiswerken|to work from home
+uitbetalen|to pay
+wekelijks|weekly
+wetenschapper, de|scientist, the
+## T13-4|Fijn dat je er weer bent
+afleiding, de|distraction, the
+bloot|bare
+braaf|well-behaved
+combineren|to combine
+drank, de|drink, the
+dreigen|to threaten
+geheimzinnig|mysterious
+gemeenschappelijk|common
+gerucht, het|rumour, the
+gezelligheid, de|conviviality, the
+hoera|hurray
+meerderheid, de|majority, the
+mond, de|mouth, the
+nuchter|sober
+opvatting, de|view, the
+recentelijk|recently
+roddel, de|gossip, the
+schijnen|to seem
+tegenstelling, de|contrast, the
+tunnel, de|tunnel, the
+verlof, het|leave, the
+vertrouwelijk|confidential
+vredig|peaceful
+## T14-1|Welkom bij de vereniging
+andersom|the other way around
+anderzijds|on the other hand
+besturen|to run
+commissie, de|commission, the
+contributie, de|contribution, the
+deelnemen|to participate
+ellende, de|misery, the
+enerzijds|on the one hand
+fanatiek|fanatically
+financiën, de|finances, the
+hartelijk|warm-hearted
+inhouden|to entail
+onderhoud, het|maintenance, the
+organisatie, de|organization, the
+start, de|start, the
+tennis, de|game of tennis, the
+tennissen|to play tennis
+trouw|loyal
+uitgaan van|to assume
+verwerken|to process
+vrijblijvend|without obligation
+wegblijven|to not show up
+werven|to recruit
+zich inzetten|to do one's best
+## T14-2|Ik vind hem ontzettend goed
+aankijken|to look at
+agressief|aggressive
+arrogant|arrogant
+artiest, de|artist, the
+bewonderen|to admire
+destijds|at the time
+held, de|hero, the
+idool, het|idol, the
+incident, het|incident, the
+klimmen|to climb
+koningin, de|queen, the
+kunstenaar, de|artist, the
+meezingen|to sing along
+mislukken|to fail
+omhelzen|to hug
+onderarm, de|forearm, the
+speler, de|player, the
+sporter, de|athlete, the
+stadion, het|stadium, the
+status, de|status, the
+symbool, het|symbol, the
+verdienen|to deserve
+verlangen, het|desire, the
+verward|confused
+voetballer, de|football player, the
+zangeres, de|singer, the
+zenuwen, de|nerves, the
+## T14-3|Waar luister je graag naar?
+Afrikaans|African
+afschuwelijk|terrible
+afspelen|to play
+box, de|(loud)speaker, the
+dans, de|dance, the
+elektronisch|electronic
+fluit, de|flute, the
+genre, het|genre, the
+instrument, het|instrument, the
+klassiek|classical
+koptelefoon, de|headphone, the
+muzikaal|musical
+muzikant, de|musician, the
+oordopje, het|earphone, the
+orkest, het|orchestra, the
+ritme, het|rhythm, the
+smaak, de|taste, the
+stilte, de|silence, the
+trommel, de|drum, the
+verpesten|to ruin
+viool, de|violin, the
+volks|folk
+zang, de|singing, the
+zanger, de|singer, the
+band, de|band, the
+## T14-4|Ik heb er geen tijd voor
+alsmaar|continuously
+benodigd|required
+cultureel|cultural
+dweilen|to mop
+eenmaal|once
+fotografie, de|photography, the
+handelen|to act
+herkenbaar|recognizable
+indeling, de|division, the
+langdurig|for a long time
+lezer, de|reader, the
+maaien|to mow
+marathon, de|marathon, the
+opvouwen|to fold
+overblijven|to be left over
+plas, de|puddle, the
+schatten|to estimate
+simpelweg|simply
+stofzuigen|to hoover (US: to vacuum)
+toekomen aan|to get around to
+uitspraak, de|statement, the
+verplichting, de|obligation, the
+verwaarlozen|to neglect
+## T15-1|De Nederlandse monarchie
+bekendmaken|to announce
+betrokkenheid, de|involvement, the
+ceremonieel|ceremonial
+debat, het|debate, the
+democratie, de|democracy, the
+democratisch|democratic
+erven|to inherit
+financieren|to finance
+grondwet, de|constitution, the
+koningshuis, het|royal house, the
+macht, de|power, the
+meedelen|to communicate
+minister, de|minister, the
+minister-president, de|prime minister, the
+monarchie, de|monarchy, the
+nationaal|national
+opvolgen|to succeed
+paleis, het|palace, the
+positie, de|position, the
+prinses, de|princess, the
+Prinsjesdag, de|Prinsjesdag (State Opening of Parliament)
+ramp, de|disaster, the
+republiek, de|republic, the
+staatshoofd, het|head of state, the
+tegenstander, de|opponent, the
+vertegenwoordigen|to represent
+volk, het|people, the
+voorlezen|to read out
+voorstander, de|supporter, the
+zakendoen|to do business
+## T15-2|Heb je al gestemd?
+betaalbaar|affordable
+burger, de|citizen, the
+demonstreren|to demonstrate
+detail, het|detail, the
+duurzaamheid, de|sustainability, the
+fietsenstalling, de|bicycle parking facility, the
+gelijkheid, de|equality, the
+gemeenteraad, de|city council, the
+kwetsbaar|vulnerable
+overtuiging, de|conviction, the
+partij, de|party, the
+planeet, de|planet, the
+politicus, de|politician, the
+protesteren|to protest
+provinciaal|provincial
+standpunt, het|point of view, the
+stemmen|to vote
+stemrecht, het|right to vote, the
+strijden|to fight
+Tweede Kamer, de|House of Representatives of the Netherlands, the
+vaag|vague
+verkiezing, de|election, the
+visie, de|vision, the
+zetel, de|seat, the
+zich verdiepen|to delve (into)
+## T15-3|Een beetje anders dan de rest
+afkomst, de|origins, the
+afwijkend|different
+boer, de|farmer, the
+complex|complex
+dierlijk|animal-based
+echtgenoot, de|husband, the
+eeuwenlang|for centuries
+gehandicapt|disabled
+gezamenlijk|jointly
+grootvader, de|grandfather, the
+handicap, de|disability, the
+hap, de|bite, the
+heer, de|gentleman, the
+ideologie, de|ideology, the
+islamitisch|Islamic
+katholiek|Catholic
+kenmerk, het|characteristic, the
+mentaliteit, de|mentality, the
+multicultureel|multicultural
+Offerfeest, het|Feast of the Sacrifice, the (Eid al-Adha)
+rolstoel, de|wheelchair, the
+sindsdien|since then
+vee, het|cattle, the
+veganistisch|vegan
+verrassend|surprising
+## T15-4|Mijn leven in Nederland
+belastingaangifte, de|tax declaration, the
+buitenlander, de|foreigner, the
+fase, de|stage, the
+gefrustreerd|frustrated
+gemeenschap, de|community, the
+gemengd|mixed
+heimwee, de|homesickness, the
+integreren|to integrate
+medelijden, het|pity, the
+overwinnen|to conquer
+perspectief, het|perspective, the
+selecteren|to select
+studiegenoot, de|classmate, the
+tegenslag, de|setback, the
+tegenzitten|to not go your way
+toewijzen|to assign
+vooroordeel, het|preconception, the
+vormen|to form
+zeldzaam|rare`;
+
+const THEMA={9:'Veiligheid gaat voor',10:'Technologie bepaalt ons dagelijks leven',11:'Zo blijf ik gezond',12:'Aan de slag',13:'Hoe was je weekend?',14:'Ik doe het voor mijn plezier',15:'Dit is Nederland'};
+const WEEKS=[
+ {n:1,start:'2026-11-09',topic:'Thema 9 · Veiligheid gaat voor',lists:['T9-1','T9-2','T9-3']},
+ {n:2,start:'2026-11-16',topic:'Thema 10 · Technologie',lists:['T10-1','T10-2','T10-3']},
+ {n:3,start:'2026-11-23',topic:'Herhaling · Thema 9 en 10, taak 4',lists:['T9-4','T10-4']},
+ {n:4,start:'2026-11-30',topic:'Thema 11 · Zo blijf ik gezond',lists:['T11-1','T11-3','T11-4'],extra:['T11-2']},
+ {n:5,start:'2026-12-07',topic:'Thema 12 · Aan de slag',lists:['T12-1','T12-2','T12-3'],early:['T12-4']},
+ {n:6,start:'2026-12-14',topic:'Thema 13 · Hoe was je weekend?',lists:['T13-1','T13-2','T13-3']},
+ {n:7,start:'2027-01-04',topic:'Thema 12 en 13, taak 4',lists:['T12-4','T13-4']},
+ {n:8,start:'2027-01-11',topic:'Thema 14 · Ik doe het voor mijn plezier',lists:['T14-1','T14-2','T14-3']},
+ {n:9,start:'2027-01-18',topic:'Thema 15 · Dit is Nederland',lists:['T15-1','T15-2','T15-3']},
+ {n:10,start:'2027-01-25',topic:'Herhaling · Thema 14 en 15, taak 4',lists:['T14-4','T15-4']}];
+const IV=[0,1,2,4,8,21];
+
+const LISTS=[],BY={},ALL=[];
+{let cur=null;
+for(const line of RAW.split('\n')){if(!line.trim())continue;
+ if(line.startsWith('## ')){const [id,title]=line.slice(3).split('|');const [th,tk]=id.slice(1).split('-').map(Number);cur={id,th,tk,title,words:[]};LISTS.push(cur);BY[id]=cur;continue}
+ const [nl,en]=line.split('|');const m=nl.match(/^(.*?)\s*[,‚]\s*(de|het)$/);const base=m?m[1]:nl,art=m?m[2]:'';
+ const w={list:cur.id,i:cur.words.length,nl,en,base,art,pos:art?'n':/^to /.test(en)?'v':'o'};
+ w.nlD=art?art+' '+base:base;
+ const e=en.match(/^(.*?), the(\s*\(.*\))?$/);w.enD=e?'the '+e[1]+(e[2]||''):en;w.enKey=en.toLowerCase();
+ cur.words.push(w);ALL.push(w)}}
+const SYN=new Map();ALL.forEach(w=>{if(!SYN.has(w.enKey))SYN.set(w.enKey,[]);SYN.get(w.enKey).push(w)});
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ymd(d)};
+const today=()=>ymd(new Date());
+const MON=['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'];
+const fmt=s=>{const d=pd(s);return d.getDate()+' '+MON[d.getMonth()]};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const tm=p=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),10000))]);
+const lname=id=>{const L=BY[id];return L.label||('T'+L.th+' · Taak '+L.tk)};
+const SPK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+const spk=t=>`<button class="spk" data-a="say" data-s="${esc(t)}" aria-label="Uitspreken: ${esc(t)}">${SPK}</button>`;
+
+/* ---------- state ---------- */
+let S={srs:{},log:{},set:{quota:20,speak:false},mist:[],tr:[],my:[],trDel:[]};
+const st=w=>{const L=S.srs[w.list]||(S.srs[w.list]={});return L[w.i]||(L[w.i]={b:0,d:'',r:0,w:0,s:0})};
+const peek=w=>S.srs[w.list]&&S.srs[w.list][w.i];
+const seen=w=>{const s=peek(w);return !!(s&&s.s)};
+const isDue=(w,t)=>{const s=peek(w);return !!(s&&s.s&&(!s.d||s.d<=t))};
+const cat=w=>{const s=peek(w);if(!s||!s.s)return 0;return s.b<=1?1:s.b};
+const LS='nl-b1-trainer-v1';
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+const SEED={"srs":{"T12-1":{"0":{"b":1,"d":"2026-12-11","r":1,"w":0,"s":1,"l":"2026-12-10"},"1":{"b":1,"d":"2026-12-11","r":1,"w":0,"s":1,"l":"2026-12-10"},"2":{"b":1,"d":"2026-12-11","r":1,"w":1,"s":1,"l":"2026-12-10"},"3":{"b":1,"d":"2026-12-11","r":1,"w":0,"s":1,"l":"2026-12-10"},"4":{"b":1,"d":"2026-12-11","r":1,"w":0,"s":1,"l":"2026-12-10"},"5":{"b":1,"d":"2026-12-11","r":1,"w":0,"s":1,"l":"2026-12-10"},"6":{"b":0,"d":"2026-12-10","r":0,"w":0,"s":1,"l":""},"7":{"b":0,"d":"2026-12-10","r":0,"w":0,"s":1,"l":""},"8":{"b":0,"d":"2026-12-10","r":0,"w":0,"s":1,"l":""}},"T12-2":{"7":{"b":1,"d":"2026-12-11","r":1,"w":0,"s":1,"l":"2026-12-10"}},"T12-3":{"10":{"b":1,"d":"2026-12-11","r":1,"w":0,"s":1,"l":"2026-12-10"},"11":{"b":1,"d":"2026-12-11","r":1,"w":0,"s":1,"l":"2026-12-10"}}},"log":{"2026-12-10":{"n":10,"c":9,"nw":12}},"set":{"quota":20,"speak":false}};
+function applyState(j){S.srs=j.srs||{};S.log=j.log||{};Object.assign(S.set,j.set||{});S.mist=Array.isArray(j.mist)?j.mist:[];S.tr=Array.isArray(j.tr)?j.tr:[];S.my=Array.isArray(j.my)?j.my:[];S.trDel=Array.isArray(j.trDel)?j.trDel:[]}
+function loadLocal(){let j=null;try{j=JSON.parse(localStorage.getItem(LS)||'null')}catch(e){}if(j&&j.srs)applyState(j);else{applyState(JSON.parse(JSON.stringify(SEED)));saveLocal()}
+ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}
+
+/* ---------- sync with Claude (private GitHub repo) ---------- */
+const REPO='canolmezoglu/dutch-trainer-data',TK='nl-b1-gh',XK='nl-b1-extra';
+const GH={sha:{},busy:false,again:false,timer:0,last:'',lastRep:''};
+const tok=()=>{try{return localStorage.getItem(TK)||''}catch(e){return ''}};
+const b64e=s=>btoa(unescape(encodeURIComponent(s))),b64d=s=>decodeURIComponent(escape(atob(s.replace(/\s/g,''))));
+async function ghReq(path,opt){const r=await fetch('https://api.github.com/repos/'+REPO+'/contents/'+path+(opt?'':'?t='+Date.now()),Object.assign({cache:'no-store',headers:{Authorization:'Bearer '+tok(),Accept:'application/vnd.github+json','Content-Type':'application/json'}},opt||{}));return r}
+async function ghGet(path){const r=await tm(ghReq(path));if(r.status===404){delete GH.sha[path];return null}if(!r.ok)throw new Error('get '+r.status);const j=await r.json();GH.sha[path]=j.sha;return JSON.parse(b64d(j.content))}
+async function ghPut(path,obj,msg){const body=()=>JSON.stringify({message:msg,content:b64e(JSON.stringify(obj)),...(GH.sha[path]?{sha:GH.sha[path]}:{})});
+ let r=await tm(ghReq(path,{method:'PUT',body:body()}));
+ if(r.status===409||r.status===422){try{await ghGet(path)}catch(e){}r=await tm(ghReq(path,{method:'PUT',body:body()}))}
+ if(!r.ok)throw new Error('put '+r.status);const j=await r.json();GH.sha[path]=j.content.sha}
+function mergeState(R){if(!R||!R.srs)return;
+ for(const [id,ws] of Object.entries(R.srs)){const L=S.srs[id]||(S.srs[id]={});for(const [i,v] of Object.entries(ws)){const loc=L[i];if(!loc||((v.r||0)+(v.w||0))>((loc.r||0)+(loc.w||0)))L[i]=v}}
+ for(const [k,v] of Object.entries(R.log||{})){const loc=S.log[k];if(!loc||(v.n||0)>(loc.n||0)||(v.nw||0)>(loc.nw||0))S.log[k]=v}
+ const key=x=>x.t+'|'+x.l+'|'+x.i+'|'+x.k+'|'+(x.a||'')+'|'+(x.at||'');const mk=new Set(S.mist.map(key));(R.mist||[]).forEach(x=>{if(!mk.has(key(x)))S.mist.push(x)});
+ const tk=new Set(S.tr.map(x=>x.at+'|'+x.q));(R.tr||[]).forEach(x=>{if(!tk.has(x.at+'|'+x.q))S.tr.push(x)});S.tr.sort((a,b)=>b.at.localeCompare(a.at));
+ const del=new Set([...(S.trDel||[]),...(R.trDel||[])]);S.trDel=[...del].slice(-500);S.tr=S.tr.filter(x=>!del.has(x.at+'|'+x.q));
+ const mn=new Set(S.my.map(x=>x.nl));(R.my||[]).forEach(x=>{if(!mn.has(x.nl)){S.my.push(x);addMy(x,true)}})}
+function report(){const t=today(),L=S.log[t]||{n:0,c:0,nw:0};const m=S.mist.filter(x=>x.t===t);
+ const by={};m.forEach(x=>{const k=x.l+':'+x.i;(by[k]||(by[k]={list:x.l,i:x.i,nl:x.nl,en:x.en,times:0,kinds:[],given:[]})).times++;by[k].kinds.push(x.k);if(x.a)by[k].given.push(x.a)});
+ return {date:t,answered:L.n||0,correct:L.c||0,newWords:L.nw||0,mistakes:Object.values(by).sort((a,b)=>b.times-a.times),lookups:S.tr.filter(x=>x.at.slice(0,10)===t).map(x=>({q:x.q,r:x.r,dir:x.dir}))}}
+async function syncNow(){
+ if(!tok()){setSync('local');return}
+ if(!navigator.onLine){setSync('off');return}
+ if(GH.busy){GH.again=true;return}GH.busy=true;setSync('load');
+ try{
+  const X=await ghGet('extra.json');if(X){try{localStorage.setItem(XK,JSON.stringify(X))}catch(e){}applyExtra(X)}
+  const R=await ghGet('progress.json');mergeState(R);saveLocal();
+  const out=JSON.stringify(S);if(out!==GH.last||!R){await ghPut('progress.json',S,'Voortgang '+today());GH.last=out}
+  const rep=report();const rs=JSON.stringify(rep);if(rep.answered&&rs!==GH.lastRep){const p='reports/'+rep.date+'.json';if(!(p in GH.sha)){try{await ghGet(p)}catch(e){}}await ghPut(p,rep,'Rapport '+rep.date);GH.lastRep=rs}
+  S.set.synced=new Date().toISOString();saveLocal();setSync('ok');render()}
+ catch(e){setSync(String(e.message).includes('401')||String(e.message).includes('403')?'auth':'err');clearTimeout(GH.timer);GH.timer=setTimeout(syncNow,60000)}
+ GH.busy=false;if(GH.again){GH.again=false;syncNow()}}
+function setSync(k){const el=document.getElementById('sync');if(!el)return;el.className='sync '+k;el.querySelector('span').textContent={ok:'Gesynchroniseerd met Claude',load:'Synchroniseren…',err:'Sync lukt even niet, probeert later opnieuw',auth:'Sync-sleutel werkt niet, kijk bij Voortgang',off:'Offline · sync volgt later',local:'Opgeslagen op dit apparaat · werkt offline'}[k]}
+function dirty(){saveLocal();clearTimeout(GH.timer);GH.timer=setTimeout(syncNow,20000)}
+window.addEventListener('online',()=>{syncNow();resolvePending()});
+window.addEventListener('offline',()=>setSync(tok()?'off':'local'));
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){if(tok()&&navigator.onLine){clearTimeout(GH.timer);syncNow()}}else{syncNow()}});
+
+/* ---------- extra lists from Claude + my own words ---------- */
+let SENT={};const XLIST=new Set();
+function addList(id,title,label,weekN){if(BY[id])return BY[id];const L={id,th:0,tk:0,title,label,words:[]};LISTS.push(L);BY[id]=L;
+ const wk=WEEKS.find(w=>w.n===weekN)||curWeek();(wk.extra||(wk.extra=[])).push(id);return L}
+function addWord(L,nl,en){if(L.words.some(w=>w.nl===nl))return null;const m=nl.match(/^(.*?)\s*[,‚]\s*(de|het)$/);const base=m?m[1]:nl,art=m?m[2]:'';
+ const w={list:L.id,i:L.words.length,nl,en,base,art,pos:art?'n':/^to /.test(en)?'v':'o'};w.nlD=art?art+' '+base:base;
+ const e=en.match(/^(.*?), the(\s*\(.*\))?$/);w.enD=e?'the '+e[1]+(e[2]||''):en;w.enKey=en.toLowerCase();
+ L.words.push(w);ALL.push(w);if(!SYN.has(w.enKey))SYN.set(w.enKey,[]);SYN.get(w.enKey).push(w);return w}
+function applyExtra(X){if(!X)return;
+ (X.lists||[]).forEach(x=>{if(!x||!x.id)return;const L=addList(x.id,x.title||'Extra woorden',x.label||'Van Claude',x.week);(x.words||[]).forEach(p=>{if(Array.isArray(p)&&p[0]&&p[1])addWord(L,String(p[0]),String(p[1]))})});
+ SENT=X.sentences&&typeof X.sentences==='object'?X.sentences:{};XLIST.clear();(X.lists||[]).forEach(x=>x&&x.id&&XLIST.add(x.id));updHead()}
+function addMy(x){const L=addList('MY','Mijn woorden (uit Vertalen)','Mijn woorden',curWeek().n);return addWord(L,x.nl,x.en)}
+const sentOf=w=>{const a=SENT[w.list+':'+w.i]||SENT[w.nl]||[];return Array.isArray(a)?a.filter(s=>s&&s.s&&s.a&&String(s.s).includes('___')):[]};
+function updHead(){const el=document.getElementById('sub');if(el)el.textContent='Link+ A2–B1 · Thema 9–15 · '+LISTS.length+' woordenlijsten, '+ALL.length+' woorden'}
+
+/* ---------- translate ---------- */
+let TRQ='',TRR=null;
+async function gtx(q,tl){const r=await tm(fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl='+tl+'&dt=t&dt=bd&q='+encodeURIComponent(q)));if(!r.ok)throw new Error('tr '+r.status);return r.json()}
+async function translate(q){let j=await gtx(q,'en');let dir='nl-en';if(j[2]==='en'){j=await gtx(q,'nl');dir='en-nl'}
+ let r=(j[0]||[]).map(x=>x[0]).join('').trim();if(dir==='en-nl'&&/^to /i.test(q))r=r.replace(/^om te /i,'');const dict=(j[1]||[]).slice(0,3).map(d=>d[0]+': '+d[1].slice(0,4).join(', '));return {r,dir,dict}}
+function localHit(q){const s=strip(q);return ALL.filter(w=>strip(w.base)===s||strip(w.nlD)===s||strip(w.nl)===s||w.en.toLowerCase().replace(/^to /,'')===q.toLowerCase().replace(/^to /,'')||w.enD.toLowerCase()===q.toLowerCase()).slice(0,5)}
+async function doTranslate(q){q=q.trim();if(!q)return;TRQ=q;const hits=localHit(q);const item={q,r:'',dir:'',dict:[],at:new Date().toISOString(),st:'wacht'};
+ if(hits.length){const w=hits[0],nlSide=hits.some(h=>strip(h.base)===strip(q)||strip(h.nlD)===strip(q));item.r=nlSide?w.enD:w.nlD;item.dir=nlSide?'nl-en':'en-nl';item.st='lijst';item.lists=hits.map(h=>lname(h.list))}
+ S.tr.unshift(item);TRR=item;renderTr();
+ if(navigator.onLine){try{const t=await translate(q);if(!item.r||item.st!=='lijst'){item.r=t.r;item.dir=t.dir}item.dict=t.dict;if(item.st!=='lijst')item.st='ok'}catch(e){}}
+ if(S.tr.length>1000)S.tr.length=1000;dirty();renderTr()}
+async function resolvePending(){if(!navigator.onLine)return;let ch=false;for(const x of S.tr.filter(x=>x.st==='wacht').slice(0,20)){try{const t=await translate(x.q);x.r=t.r;x.dir=t.dir;x.dict=t.dict;x.st='ok';ch=true}catch(e){break}}if(ch){dirty();if(TAB==='vertaal')renderTr()}}
+const inMy=x=>{const nl=x.dir==='en-nl'?x.r:x.q;return S.my.some(m=>strip(m.nl)===strip(nl))};
+function trRow(x,idx){const nl=x.dir==='en-nl'?x.r:x.q;const when=x.at.slice(0,10)===today()?'vandaag':fmt(x.at.slice(0,10));
+ return `<li class="tri"><div class="trq"><b>${esc(x.q)}</b>${x.dir!=='en-nl'?spk(x.q):''}<span class="muted"> → </span>${x.r?`<b>${esc(x.r)}</b>${x.dir==='en-nl'?spk(x.r):''}`:'<span class="muted">wacht op internet</span>'}</div>
+ ${x.dict&&x.dict.length?`<div class="muted trd">${x.dict.map(esc).join(' · ')}</div>`:''}
+ <div class="trm"><span class="muted">${when}${x.st==='lijst'?' · staat in '+esc((x.lists||[]).join(', ')):''}</span><span>${x.r&&x.st!=='lijst'?(inMy(x)?'<span class="tag e">in Mijn woorden</span>':`<button class="btn sm" data-a="tradd" data-v="${idx}">Oefenen</button>`):''}<button class="btn sm" data-a="trdel" data-v="${idx}" aria-label="Verwijder ${esc(x.q)}">✕</button></span></div></li>`}
+function renderTr(){const el=document.getElementById('p-vertaal');if(!el)return;const cur=document.getElementById('trin');const val=cur?cur.value:'';
+ el.innerHTML=`<h2 class="sec">Vertalen</h2><p class="muted" style="margin:0 0 12px">Typ een Nederlands of Engels woord of zin. Woorden uit je lijsten vind je ook offline. Zonder internet wordt de vertaling later opgezocht.</p>
+ <form id="trform" class="typ"><input id="trin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="bijv. solliciteren" aria-label="Te vertalen" value="${esc(val)}"><button class="btn pri">Vertaal</button></form>
+ ${S.my.length?`<div class="row"><button class="btn" data-a="plist" data-v="MY">Oefen Mijn woorden (${S.my.length})</button></div>`:''}
+ <h3 style="font-size:20px;margin:26px 0 6px">Geschiedenis</h3>${S.tr.length?`<ul class="trl">${S.tr.slice(0,200).map(trRow).join('')}</ul>`:'<p class="muted">Nog niets vertaald.</p>'}`}
+function trAdd(i){const x=S.tr[i];if(!x||!x.r)return;let nl=x.dir==='en-nl'?x.r:x.q,en=x.dir==='en-nl'?x.q:x.r;
+ const m={nl:nl.trim(),en:en.trim(),at:new Date().toISOString()};if(S.my.some(y=>strip(y.nl)===strip(m.nl)))return;S.my.push(m);addMy(m);dirty();renderTr();updHead()}
+function trDel(i){const x=S.tr[i];if(!x)return;(S.trDel||(S.trDel=[])).push(x.at+'|'+x.q);S.tr.splice(i,1);dirty();renderTr()}
+
+/* ---------- settings: sync key + backup ---------- */
+function syncBox(){const has=!!tok(),last=S.set.synced?new Date(S.set.synced):null;
+ return `<div class="bk" style="margin-top:34px"><h3 style="font-size:20px;margin-bottom:8px">Sync met Claude</h3>
+ <p class="muted">Met een sync-sleutel gaan je voortgang, je fouten van vandaag en je vertaalde woorden naar je privé-map op GitHub, en komen nieuwe woorden en zinnen van Claude binnen. Zonder internet werkt alles gewoon; de sync volgt later.</p>
+ ${has?`<p>Sleutel staat erin.${last?' Laatste sync: '+fmt(ymd(last))+' '+pad(last.getHours())+':'+pad(last.getMinutes())+'.':''}</p><div class="row"><button class="go" data-a="sync">Nu synchroniseren</button><button class="btn" data-a="tokdel">Sleutel verwijderen</button></div>`
+ :`<form id="tokform" class="typ"><input id="tokin" type="password" autocomplete="off" placeholder="github_pat_…" aria-label="Sync-sleutel"><button class="btn pri">Opslaan</button></form>`}</div>
+ <div class="bk" style="margin-top:28px"><h3 style="font-size:20px;margin-bottom:8px">Back-up</h3><p class="muted">Kopieer je voortgang als tekst, bijvoorbeeld naar Notities. Met Herstel zet je zo'n back-up terug.</p>
+ <div class="row"><button class="btn" data-a="bcopy">Kopieer back-up</button><button class="btn" data-a="brest">Herstel uit tekst hieronder</button></div><textarea id="bta" aria-label="Back-up tekst" placeholder="Plak hier een back-up om te herstellen"></textarea><p class="muted" id="bmsg" aria-live="polite"></p></div>`}
+
+let TTS=null,NLV=null;const SS=window.speechSynthesis;
+function pickV(){try{const v=SS.getVoices();NLV=v.find(x=>/^nl[-_]NL/i.test(x.lang)&&x.localService)||v.find(x=>/^nl[-_]NL/i.test(x.lang))||v.find(x=>/^nl/i.test(x.lang))||null}catch(e){}}
+if(SS&&window.SpeechSynthesisUtterance){TTS=1;document.documentElement.classList.add('tts');pickV();try{SS.onvoiceschanged=pickV}catch(e){}}
+function say(t){if(!TTS)return;try{const s=String(t).replace(/,\s*(de|het)$/i,'');SS.cancel();const u=new SpeechSynthesisUtterance(s);u.lang='nl-NL';if(NLV)u.voice=NLV;u.rate=.9;SS.speak(u)}catch(e){}}
+
+/* ---------- plan logic ---------- */
+function curWeek(){const t=today();let c=WEEKS[0];for(const w of WEEKS)if(w.start<=t)c=w;return c}
+function order(){const c=curWeek(),got=new Set(),o=[],add=id=>{if(!got.has(id)){got.add(id);o.push(id)}};
+ c.lists.forEach(add);(c.early||[]).forEach(add);
+ WEEKS.filter(w=>w.n<c.n).forEach(w=>{w.lists.forEach(add);(w.extra||[]).forEach(add)});
+ (c.extra||[]).forEach(add);WEEKS.filter(w=>w.n>c.n).forEach(w=>w.lists.forEach(add));return o}
+function newWords(n){const o=[];if(n<=0)return o;for(const id of order())for(const w of BY[id].words){if(!seen(w)){o.push(w);if(o.length>=n)return o}}return o}
+const dueWords=()=>{const t=today();return ALL.filter(w=>isDue(w,t)).sort((a,b)=>(peek(a).d||'').localeCompare(peek(b).d||''))};
+const newLeft=()=>Math.max(0,S.set.quota-((S.log[today()]||{}).nw||0));
+function listStats(id){const c=[0,0,0,0,0,0];BY[id].words.forEach(w=>c[cat(w)]++);const n=BY[id].words.length||1;return {n,unseen:c[0],known:c[4]+c[5],learn:c[1]+c[2]+c[3]}}
+
+/* ---------- top ---------- */
+function renderTop(){
+ const c=[0,0,0,0,0,0];ALL.forEach(w=>c[cat(w)]++);
+ const mx=Math.log(1+ALL.length);
+ document.getElementById('box').innerHTML=c.map((n,i)=>`<div class="cmp${i===5?' k':''}"><div class="cnt">${n}</div><div class="stk" style="height:${n?Math.max(4,Math.round(Math.log(1+n)/mx*72)):0}%"></div></div>`).join('')+'<div class="lip"></div>';
+ const due=dueWords().length,nw=newWords(newLeft()),cw=curWeek();
+ const src=[...new Set(nw.map(w=>w.list))].map(id=>lname(id)+' '+BY[id].title);
+ const focus=[...cw.lists,...(cw.early||[])],rem=focus.reduce((a,id)=>a+listStats(id).unseen,0);
+ const days=Math.ceil(rem/Math.max(1,S.set.quota));
+ const fin=rem?`Thema ${BY[focus[0]].th} helemaal gezien rond ${fmt(addD(today(),Math.max(0,days-(newLeft()?1:0))))} bij ${S.set.quota} nieuwe woorden per dag.`:`Alle woorden van week ${cw.n} heb je gezien. Herhalen blijft belangrijk.`;
+ document.getElementById('today').innerHTML=`<h2>Vandaag · week ${cw.n}</h2>
+  <div class="nums"><div><b>${due}</b><span>te herhalen</span></div><div><b>${nw.length}</b><span>nieuwe woorden</span></div></div>
+  <p class="from">${nw.length?'Nieuw uit: '+esc(src.join('; ')):'Je dagdoel voor nieuwe woorden is gehaald.'} ${esc(fin)}</p>
+  <button class="go" data-a="today" ${due+nw.length?'':'disabled'}>${due+nw.length?'Start sessie ('+(Math.min(due,80)+nw.length)+')':'Alles gedaan voor vandaag'}</button>
+  <label class="quota" for="quota">Nieuwe woorden per dag <select id="quota">${[10,15,20,25,30,40].map(q=>`<option${q===S.set.quota?' selected':''}>${q}</option>`).join('')}</select>
+   <span><input type="checkbox" id="autos" ${S.set.speak?'checked':''}> uitspreken</span></label>`}
+
+/* ---------- session ---------- */
+let SES=null;
+function start(items,label,mode){SES={q:items,pos:0,n:0,ok:0,mode:mode||'auto',label,cur:null,ans:null};tab('oefen');next()}
+function startToday(){const due=shuffle(dueWords().slice(0,80)),nw=newWords(newLeft());const q=[];let j=0;
+ due.forEach((w,i)=>{q.push({w,t:0});if(i%3===1&&j<nw.length)q.push({w:nw[j++],t:0,intro:1})});while(j<nw.length)q.push({w:nw[j++],t:0,intro:1});
+ start(q,'Sessie van vandaag','auto')}
+function pickKind(w){const m=SES.mode,b=(peek(w)||{}).b||0;
+ if(m==='flash')return'flash';
+ const zs=sentOf(w).length;if(m==='zin')return zs?'zin':'type';
+ if(m==='art')return w.pos==='n'?'art':'mc-nl';
+ if(m!=='auto'&&m!=='mix')return m;
+ if(m==='mix'){const k=['mc-nl','mc-en','type'];if(zs)k.push('zin');if(w.pos==='n')k.push('art');return k[Math.random()*k.length|0]}
+ if(zs&&b>=2&&Math.random()<.35)return'zin';
+ if(w.pos==='n'&&b>=2&&Math.random()<.25)return'art';
+ return b<=1?'mc-nl':b===2?'mc-en':'type'}
+function options(w,dir){const lab=x=>dir==='en'?x.enD:x.nlD;
+ const pool=ALL.filter(x=>x.enKey!==w.enKey&&x.base!==w.base&&x.pos===w.pos);
+ const th=BY[w.list].th;const pick=[];
+ for(const x of [...shuffle(pool.filter(x=>x.list===w.list)),...shuffle(pool.filter(x=>x.list!==w.list&&BY[x.list].th===th)),...shuffle(pool.filter(x=>BY[x.list].th!==th))]){if(pick.length>=3)break;if(!pick.some(p=>lab(p)===lab(x)))pick.push(x)}
+ return shuffle([w,...pick])}
+function grade(w,ok){const s=st(w),t=today();s.s=1;
+ if(ok){s.r++;if(!s.d||s.d<=t){s.b=Math.min(5,s.b+1);s.d=addD(t,IV[s.b])}}
+ else{s.w++;s.b=s.b>=2?1:0;s.d=t;const a=SES.ans||{},o=SES.cur.opts;let g=a.typed!=null?a.typed:(typeof a.pick==='number'&&o&&o[a.pick]?(SES.cur.kind==='mc-nl'?o[a.pick].enD:o[a.pick].nlD):(a.pick||''));
+  S.mist.push({t,l:w.list,i:w.i,nl:w.nlD,en:w.enD,k:SES.cur.kind,a:String(g).slice(0,80),at:new Date().toISOString(),...(SES.cur.zs?{z:SES.cur.zs.s}:{})});const cut=addD(t,-60);S.mist=S.mist.filter(x=>x.t>=cut).slice(-2000)}
+ s.l=t;const L=S.log[t]||(S.log[t]={n:0,c:0,nw:0});L.n++;if(ok)L.c++;SES.n++;if(ok)SES.ok++;
+ if(!ok&&SES.cur.t<2)SES.q.splice(Math.min(SES.q.length,SES.pos+4),0,{w,t:SES.cur.t+1});
+ dirty(w.list,t)}
+function introduce(w){const s=st(w),t=today();if(!s.s){s.s=1;s.b=0;s.d=t;const L=S.log[t]||(S.log[t]={n:0,c:0,nw:0});L.nw++;dirty(w.list,t)}}
+function next(){SES.ans=null;if(SES.pos>=SES.q.length){SES.cur=null;SES.done=true;renderPractice();renderTop();return}
+ SES.cur=SES.q[SES.pos];const w=SES.cur.w;
+ if(SES.cur.intro){SES.cur.kind='intro';introduce(w);if(S.set.speak)say(w.nlD)}
+ else{const k=pickKind(w);SES.cur.kind=k;if(k==='mc-nl')SES.cur.opts=options(w,'en');if(k==='mc-en')SES.cur.opts=options(w,'nl');if(k==='zin'){const z=sentOf(w);SES.cur.zs=z[Math.random()*z.length|0]}if(k==='mc-nl'&&S.set.speak)say(w.nlD)}
+ renderPractice();const inp=document.getElementById('ans');if(inp)inp.focus()}
+const strip=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ').trim();
+const variants=b=>{b=b.toLowerCase();const v=new Set([b]);if(b.includes('(')){v.add(b.replace(/[()]/g,''));v.add(b.replace(/\([^)]*\)/g,'').trim())}for(const x of [...v])if(x.startsWith('zich '))v.add(x.slice(5));return [...v]};
+function lev(a,b){const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]}
+function check(input,w){let t=input.toLowerCase().replace(/\s+/g,' ').trim(),art='';const m=t.match(/^(de|het) (.+)$/);if(m){art=m[1];t=m[2]}
+ if(!t)return {ok:false};
+ for(const c of SYN.get(w.enKey)){for(const v of variants(c.base)){const exact=t===v,loose=strip(t)===strip(v);if(exact||loose){
+  if(art&&c.art&&art!==c.art)return {ok:false,msg:`Het woord klopt, maar het lidwoord niet: het is "${c.nlD}".`};
+  const notes=[];if(!exact)notes.push(`Let op de spelling: ${c.base}.`);if(c.art&&!art)notes.push(`Leer het met lidwoord: ${c.nlD}.`);if(c!==w)notes.push(`Ook goed. In deze lijst staat: ${w.nlD}.`);
+  return {ok:true,msg:notes.join(' ')}}}}
+ const target=strip(w.base);if(target.length>=5&&lev(strip(t),target)<=1)return {ok:false,close:true};
+ return {ok:false}}
+function answer(kind,val){if(SES.ans)return;const w=SES.cur.w;let ok=false,msg='',close=false;
+ if(kind==='mc'){const x=SES.cur.opts[+val];ok=x===w;SES.ans={pick:+val}}
+ else if(kind==='art'){ok=val===w.art;SES.ans={pick:val}}
+ else if(kind==='type'){const r=check(val,w);ok=r.ok;msg=r.msg||'';close=!!r.close;SES.ans={typed:val}}
+ else if(kind==='flash'){ok=val==='1';SES.ans={}}
+ else if(kind==='zin'){const z=SES.cur.zs,t=strip(val),alts=String(z.a).split('/').map(strip);ok=!!t&&alts.includes(t);if(!ok&&t&&alts.some(x=>x.length>=5&&lev(t,x)<=1))close=true;SES.ans={typed:val};msg=(z.en?z.en+' · ':'')+z.s.replace('___',String(z.a).split('/')[0])}
+ SES.ans.ok=ok;SES.ans.msg=msg;
+ if(close){SES.ans.pending=true;renderPractice();return}
+ grade(w,ok);if(S.set.speak&&SES.cur.kind!=='mc-nl')say(w.nlD);renderPractice();renderTop()}
+function resolve(ok){const w=SES.cur.w;SES.ans.pending=false;SES.ans.ok=ok;SES.ans.msg=ok?`Typfout goed gerekend. Juist is: ${SES.cur.zs?String(SES.cur.zs.a).split('/')[0]:w.nlD}.`:'';grade(w,ok);renderPractice();renderTop()}
+
+const ctxLine=w=>`<div class="ctx"><span>${BY[w.list].label?esc(BY[w.list].label):'Thema '+BY[w.list].th+' · Taak '+BY[w.list].tk} · ${esc(BY[w.list].title)}</span><span>${esc(SES.label)} · ${Math.min(SES.pos+1,SES.q.length)}/${SES.q.length}</span></div>`;
+function fbBox(w){const a=SES.ans;if(!a)return'';
+ if(a.pending)return `<div class="fb bad"><b class="h">Bijna!</b>Juist is <b>${esc(SES.cur.zs?String(SES.cur.zs.a).split('/')[0]:w.nlD)}</b>${spk(w.nlD)}. Was het een typfout?<div class="row"><button class="btn pri" data-a="resolve" data-v="1">Telt als goed</button><button class="btn" data-a="resolve" data-v="0">Telt als fout</button></div></div>`;
+ return `<div class="fb ${a.ok?'ok':'bad'}"><b class="h">${a.ok?'Goed!':'Niet goed'}</b><b>${esc(w.nlD)}</b>${spk(w.nlD)} · ${esc(w.enD)}${a.msg?'<br>'+esc(a.msg):''}</div><div class="row"><button class="go" data-a="next" id="nextb">Volgende</button><span class="muted">of druk op Enter</span></div>`}
+function renderPractice(){const el=document.getElementById('p-oefen');
+ if(!SES){el.innerHTML=builder();return}
+ if(!SES.cur&&!SES.done)return;
+ if(SES.done){const pct=SES.n?Math.round(SES.ok/SES.n*100):0;el.innerHTML=`<div class="card"><h2 class="sec">Klaar!</h2><p style="font-size:20px">${SES.ok} van ${SES.n} antwoorden goed (${pct}%).</p><p class="muted">Woorden die je fout had komen vandaag of morgen terug. Goed beantwoorde woorden schuiven een bak op.</p><div class="row"><button class="go" data-a="today">Nog een sessie</button><button class="btn" data-a="quit">Terug naar overzicht</button></div></div>`;SES=null;return}
+ const w=SES.cur.w,k=SES.cur.kind,a=SES.ans,prog=`<div class="prog"><i style="width:${Math.round(SES.pos/SES.q.length*100)}%"></i></div>`;let body='';
+ if(k==='intro')body=`<p class="ask" style="margin-top:14px">Nieuw woord</p><div class="q">${esc(w.nlD)}${spk(w.nlD)}</div><p style="font-size:22px;margin:4px 0 18px">${esc(w.enD)}</p><p class="muted">Lees het, zeg het hardop, en gebruik het in een zin. Zo meteen krijg je een vraag over dit woord.</p><div class="row"><button class="go" data-a="intro" id="nextb">Verder</button></div>`;
+ else if(k==='mc-nl'||k==='mc-en'){const nl=k==='mc-nl';body=`<div class="q">${esc(nl?w.nlD:w.enD)}${nl?spk(w.nlD):''}</div><p class="ask">${nl?'Wat betekent dit?':'Welk Nederlands woord is dit?'}</p><div class="opts">${SES.cur.opts.map((x,i)=>{let c='';if(a){if(x===w)c=' ok';else if(a.pick===i)c=' bad'}return `<button class="opt${c}" data-a="mc" data-v="${i}" ${a?'disabled':''}><small>${i+1}</small>${esc(nl?x.enD:x.nlD)}</button>`}).join('')}</div>`+fbBox(w)}
+ else if(k==='art'){body=`<div class="q">… ${esc(w.base)}</div><p class="ask">De of het?</p><div class="opts">${['de','het'].map((x,i)=>{let c='';if(a){if(x===w.art)c=' ok';else if(a.pick===x)c=' bad'}return `<button class="opt${c}" data-a="art" data-v="${x}" ${a?'disabled':''}><small>${i+1}</small>${x}</button>`}).join('')}</div>`+fbBox(w)}
+ else if(k==='type'){body=`<div class="q">${esc(w.enD)}</div><p class="ask">Typ het Nederlandse woord${w.pos==='n'?', met de of het':''}.</p><form class="typ" id="tform"><input id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" lang="nl" aria-label="Jouw antwoord" ${a?'disabled value="'+esc(a.typed)+'"':''}><button class="btn pri" ${a?'disabled':''}>Controleer</button><button type="button" class="btn" data-a="hint" ${a?'disabled':''}>Hint</button></form><p class="muted" id="hint"></p>`+fbBox(w)}
+ else if(k==='zin'){const z=SES.cur.zs;body=`<p class="ask" style="margin:14px 0 0">Vul het woord in</p><div class="zs">${esc(z.s).replace('___','<u>&nbsp;</u>')}</div><p class="ask">${esc(z.en||w.enD)}</p><form class="typ" id="zform"><input id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" lang="nl" aria-label="Jouw antwoord" ${a?'disabled value="'+esc(a.typed)+'"':''}><button class="btn pri" ${a?'disabled':''}>Controleer</button></form>`+fbBox(w)}
+ else if(k==='flash'){body=`<div class="q">${esc(w.nlD)}${spk(w.nlD)}</div><p class="ask">Weet je wat het betekent? Denk eerst, draai dan om.</p>${SES.flip||a?`<div class="flip">${esc(w.enD)}</div>`:'<div class="row"><button class="btn pri" data-a="flip" id="nextb">Draai om</button></div>'}${SES.flip&&!a?'<div class="row"><button class="btn pri" data-a="fl" data-v="1">Wist ik</button><button class="btn" data-a="fl" data-v="0">Wist ik niet</button></div>':''}${a?fbBox(w):''}`}
+ el.innerHTML=`<div class="card">${prog}${ctxLine(w)}${body}<div class="row" style="justify-content:flex-end;margin-top:22px"><button class="btn" data-a="quit">Stoppen</button></div></div>`;
+ const nb=document.getElementById('nextb');if(nb&&a&&!a.pending)nb.focus()}
+function builder(){const cw=curWeek();const def=new Set([...cw.lists,...(cw.early||[])]);
+ return `<h2 class="sec">Zelf oefenen</h2><p class="muted" style="margin:0">Kies lijsten en een vraagvorm. De sessie van vandaag start je bovenaan; dit is voor extra oefening.</p>
+ <div class="build"><div>${WEEKS.map(wk=>{const ids=[...wk.lists,...(wk.extra||[])];return `<div class="wk"><h3>Week ${wk.n} · ${esc(wk.topic)}</h3><div class="chk">${ids.map(id=>`<label><input type="checkbox" name="lst" value="${id}" ${def.has(id)?'checked':''}>${lname(id)}${(wk.extra||[]).includes(id)?'<span class="tag x">extra</span>':''}</label>`).join('')}</div></div>`}).join('')}</div>
+ <div class="side"><label class="fld" for="mode">Vraagvorm<select id="mode"><option value="auto">Slim (past zich aan per woord)</option><option value="mix">Gemengd</option><option value="mc-nl">Nederlands → Engels, kiezen</option><option value="mc-en">Engels → Nederlands, kiezen</option><option value="type">Engels → Nederlands, typen</option><option value="art">De of het</option><option value="zin">Zinnen invullen (van Claude)</option><option value="flash">Flashcards</option></select></label>
+ <label class="fld" for="which">Welke woorden<select id="which"><option value="all">Alle woorden uit de lijsten</option><option value="hard">Alleen moeilijke woorden</option><option value="seen">Alleen al geleerde woorden</option></select></label>
+ <label class="fld" for="cnt">Aantal<select id="cnt"><option>10</option><option selected>20</option><option>40</option><option value="999">Alles</option></select></label>
+ <button class="go" data-a="custom" style="width:100%">Start oefening</button><p class="muted" id="cmsg" style="margin-bottom:0"></p></div></div>`}
+function hard(w){const s=peek(w);return s&&s.s&&(s.w>=s.r||s.b<=1)&&(s.w>0)}
+function startCustom(ids,mode,which,n,label){let ws=ids.flatMap(id=>BY[id].words);
+ if(which==='hard')ws=ws.filter(hard);if(which==='seen')ws=ws.filter(seen);if(mode==='art')ws=ws.filter(w=>w.pos==='n');if(mode==='zin')ws=ws.filter(w=>sentOf(w).length);
+ ws=shuffle(ws).slice(0,n);if(!ws.length)return false;
+ start(ws.map(w=>({w,t:0,intro:!seen(w)&&mode!=='flash'?1:0})),label,mode);return true}
+
+/* ---------- plan ---------- */
+function chip(id,tag){const L=BY[id],s=listStats(id);return `<div class="li"><div class="t">${lname(id)} · ${esc(L.title)}${tag||''}</div><div class="bar"><i class="k" style="width:${s.known/s.n*100}%"></i><i class="l" style="width:${s.learn/s.n*100}%"></i></div><div class="m"><span>${s.n} woorden</span><span>${s.known} gekend · ${s.unseen} nieuw</span></div><div class="acts"><button class="btn" data-a="plist" data-v="${id}">Oefen</button><button class="btn" data-a="wlist" data-v="${id}">Bekijk</button></div></div>`}
+function renderPlan(){const cw=curWeek();
+ document.getElementById('p-plan').innerHTML=`<h2 class="sec">Plan per week</h2>
+ <div class="note"><p><b>Nu: week ${cw.n}, ${esc(cw.topic)}.</b> Leer elke dag je nieuwe woorden en doe de herhaling; de app kiest eerst de woorden van deze week, daarna oudere lijsten die je nog niet hebt gezien, daarna de volgende week.</p>
+ <p>Canvas zet Thema 12 Taak 1, 2 en 3 in week 5 en Taak 4 in week 7. Taak 4 staat nu ook in je week 5, zodat je vooruit kunt werken.</p>
+ <p><span class="tag x" style="margin:0">extra</span> Thema 11 Taak 2 (Praat erover) staat in de methode maar niet in je Canvas-planning. Leer die als je tijd over hebt.</p>
+ <p class="muted">Data na week 5 zijn een schatting, met kerstvakantie van 21 december tot 3 januari. Woorden die je in de les al kende? Zet ze bij Woordenlijsten op "ken ik al"; ze komen dan later nog even terug ter controle.</p></div>
+ <div class="weeks">${WEEKS.map(wk=>{const ids=wk.lists.map(id=>chip(id,(wk.n===7&&id==='T12-4')?'<span class="tag e">al in week 5</span>':''));(wk.early||[]).forEach(id=>ids.push(chip(id,'<span class="tag e">vooruit, hoort bij week 7</span>')));(wk.extra||[]).forEach(id=>ids.push(chip(id,'<span class="tag x">extra</span>')));
+  const end=addD(wk.start,4);return `<div class="wr${wk===cw?' cur':''}"><div class="wn">Week ${wk.n}<small>${fmt(wk.start)} – ${fmt(end)}${wk===cw?'<br><b>deze week</b>':''}</small></div><div><div class="wt">${esc(wk.topic)}</div><div class="ls">${ids.join('')}</div></div></div>`}).join('')}</div>`}
+
+/* ---------- word lists ---------- */
+let WF={week:String(curWeek().n),q:''};
+const dots=w=>{const s=peek(w);if(!s||!s.s)return '<span class="muted">nieuw</span>';return '●'.repeat(s.b)+'○'.repeat(5-s.b)};
+function rows(ws){return `<div class="scroll"><table><thead><tr><th>Nederlands</th><th>Engels</th><th class="hide-s">Bak</th></tr></thead><tbody>${ws.map(w=>`<tr><td><b>${esc(w.nlD)}</b>${spk(w.nlD)}</td><td>${esc(w.enD)}</td><td class="hide-s"><span class="dots" title="bak ${(peek(w)||{}).b||0} van 5">${dots(w)}</span></td></tr>`).join('')}</tbody></table></div>`}
+function renderWords(){const el=document.getElementById('p-woorden');
+ const head=`<h2 class="sec">Woordenlijsten</h2><div class="filt"><select id="wweek" aria-label="Week"><option value="all">Alle weken</option>${WEEKS.map(w=>`<option value="${w.n}"${String(w.n)===WF.week?' selected':''}>Week ${w.n} · ${esc(w.topic)}</option>`).join('')}</select><input id="wq" type="search" placeholder="Zoek in alle 700 woorden (NL of EN)" value="${esc(WF.q)}" aria-label="Zoeken"></div>`;
+ let body='';
+ if(WF.q.trim()){const q=strip(WF.q);const hits=ALL.filter(w=>strip(w.nl).includes(q)||w.en.toLowerCase().includes(q)).slice(0,150);body=`<p class="muted">${hits.length} gevonden</p>`+rows(hits)}
+ else{const wks=WF.week==='all'?WEEKS:WEEKS.filter(w=>String(w.n)===WF.week);const ids=[];wks.forEach(wk=>[...wk.lists,...(wk.early||[]),...(wk.extra||[])].forEach(id=>{if(!ids.includes(id))ids.push(id)}));
+  body=ids.map(id=>{const L=BY[id],s=listStats(id);return `<div class="lh" id="L-${id}"><div><h3>${lname(id)} · ${esc(L.title)}</h3><span class="muted">${s.n} woorden · ${s.known} gekend · ${s.unseen} nieuw</span></div><div class="row" style="margin:0"><button class="btn pri" data-a="plist" data-v="${id}">Oefen deze lijst</button><button class="btn" data-a="flist" data-v="${id}">Flashcards</button>${s.unseen?`<button class="btn" data-a="known" data-v="${id}">Ken ik al</button>`:''}</div></div>`+rows(L.words)}).join('')}
+ el.innerHTML=head+body}
+
+/* ---------- progress ---------- */
+function renderProgress(){const t=today();let sn=0,kn=0;ALL.forEach(w=>{if(seen(w))sn++;if(cat(w)>=4)kn++});
+ let n7=0,c7=0,streak=0;for(let i=0;i<7;i++){const L=S.log[addD(t,-i)];if(L){n7+=L.n;c7+=L.c}}
+ for(let i=0;i<400;i++){const L=S.log[addD(t,-i)];if(L&&L.n)streak++;else if(i>0)break}
+ const days=[];for(let i=27;i>=0;i--){const d=addD(t,-i),L=S.log[d];days.push({d,n:L?L.n:0})}const mx=Math.max(1,...days.map(x=>x.n));
+ const weak=ALL.filter(w=>{const s=peek(w);return s&&s.w>0}).sort((a,b)=>{const A=peek(a),B=peek(b);return (B.w-B.r*.5)-(A.w-A.r*.5)}).slice(0,15);
+ document.getElementById('p-voortgang').innerHTML=`<h2 class="sec">Voortgang</h2>
+ <div class="kpis"><div><b>${sn}</b><span>van ${ALL.length} woorden gezien</span></div><div><b>${kn}</b><span>gekend (bak 4 of 5)</span></div><div><b>${n7?Math.round(c7/n7*100)+'%':'–'}</b><span>goed, laatste 7 dagen (${n7} vragen)</span></div><div><b>${streak}</b><span>dagen op rij geoefend</span></div><div><b>${dueWords().length}</b><span>nu te herhalen</span></div></div>
+ <div class="two"><div><h3 style="font-size:20px;margin-bottom:8px">Per lijst</h3>${LISTS.map(L=>{const s=listStats(L.id);return `<div class="pl"><span>${lname(L.id)} · ${esc(L.title)}</span><div class="bar"><i class="k" style="width:${s.known/s.n*100}%"></i><i class="l" style="width:${s.learn/s.n*100}%"></i></div><span class="n">${Math.round(s.known/s.n*100)}%</span></div>`}).join('')}<p class="muted">Donkerblauw is gekend, lichtblauw is aan het leren.</p></div>
+ <div><h3 style="font-size:20px;margin-bottom:8px">Laatste 4 weken</h3><div class="heat">${days.map(x=>`<i title="${fmt(x.d)}: ${x.n} vragen" style="${x.n?`background:color-mix(in srgb,var(--blue) ${25+Math.round(x.n/mx*75)}%,transparent)`:''}${x.d===t?';outline:2px solid var(--or)':''}"></i>`).join('')}</div>
+ <h3 style="font-size:20px;margin:26px 0 8px">Moeilijkste woorden</h3>${weak.length?`<table class="wl"><tbody>${weak.map(w=>{const s=peek(w);return `<tr><td><b>${esc(w.nlD)}</b>${spk(w.nlD)}<br><span class="muted">${esc(w.enD)}</span></td><td>${s.r} goed · ${s.w} fout</td></tr>`}).join('')}</tbody></table><div class="row"><button class="go" data-a="hard">Oefen deze woorden</button></div>`:'<p class="muted">Nog geen fouten gemaakt. Die verschijnen hier zodra je oefent.</p>'}</div></div>`+syncBox()}
+
+/* ---------- wiring ---------- */
+let TAB='oefen';
+function tab(t){TAB=t;document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.t===t)));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+t));renderPanel()}
+function renderPanel(){if(TAB==='oefen')renderPractice();else if(TAB==='plan')renderPlan();else if(TAB==='woorden')renderWords();else if(TAB==='vertaal')renderTr();else renderProgress()}
+function render(){renderTop();renderPanel()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v;
+ if(a==='tab')tab(b.dataset.t);
+ else if(a==='say')say(b.dataset.s);
+ else if(a==='today')startToday();
+ else if(a==='sync')syncNow();
+ else if(a==='tokdel'){try{localStorage.removeItem(TK)}catch(e){}setSync('local');renderProgress()}
+ else if(a==='tradd')trAdd(+v);
+ else if(a==='trdel')trDel(+v);
+ else if(a==='bcopy'){const txt=JSON.stringify({app:'nl-b1-trainer',v:2,at:new Date().toISOString(),...S});const ta=document.getElementById('bta'),m=document.getElementById('bmsg');ta.value=txt;
+  const done=()=>{m.textContent='Gekopieerd.'};const fb=()=>{ta.focus();ta.select();try{document.execCommand('copy');done()}catch(e){m.textContent='Selecteer de tekst en kopieer hem zelf.'}};
+  try{navigator.clipboard.writeText(txt).then(done,fb)}catch(e){fb()}}
+ else if(a==='brest'){const m=document.getElementById('bmsg');let j=null;try{j=JSON.parse(document.getElementById('bta').value.trim())}catch(e){}
+  if(!j||typeof j.srs!=='object'){m.textContent='Dat is geen geldige back-up.'}else{applyState(j);S.my.forEach(x=>addMy(x));saveLocal();render();tab('voortgang');document.getElementById('bmsg').textContent='Back-up teruggezet.'}}
+ else if(a==='mc')answer('mc',v);
+ else if(a==='art')answer('art',v);
+ else if(a==='fl')answer('flash',v);
+ else if(a==='flip'){SES.flip=true;renderPractice()}
+ else if(a==='resolve')resolve(v==='1');
+ else if(a==='next'){SES.pos++;SES.flip=false;next()}
+ else if(a==='intro'){SES.q.splice(Math.min(SES.q.length,SES.pos+3),0,{w:SES.cur.w,t:0});SES.pos++;next()}
+ else if(a==='hint'){const w=SES.cur.w,h=document.getElementById('hint');h.textContent='Begint met "'+(w.art?w.art+' ':'')+w.base[0]+'…", '+w.base.replace(/[()]/g,'').length+' letters.'}
+ else if(a==='quit'){SES=null;renderPractice();renderTop()}
+ else if(a==='plist')startCustom([v],'auto','all',999,lname(v));
+ else if(a==='flist')startCustom([v],'flash','all',999,lname(v)+' flashcards');
+ else if(a==='wlist'){const wk=WEEKS.find(w=>w.lists.includes(v)||(w.extra||[]).includes(v));WF={week:String(wk.n),q:''};tab('woorden');const el=document.getElementById('L-'+v);if(el)el.scrollIntoView({block:'start'})}
+ else if(a==='known'){const t=today();BY[v].words.forEach((w,i)=>{if(!seen(w)){const s=st(w);s.s=1;s.b=2;s.d=addD(t,1+i%4)}});dirty(v);render()}
+ else if(a==='hard'){const ids=LISTS.map(L=>L.id);if(!startCustom(ids,'auto','hard',20,'Moeilijke woorden'))tab('voortgang')}
+ else if(a==='custom'){const ids=[...document.querySelectorAll('input[name=lst]:checked')].map(x=>x.value);const ok=ids.length&&startCustom(ids,document.getElementById('mode').value,document.getElementById('which').value,+document.getElementById('cnt').value,'Eigen oefening');if(!ok)document.getElementById('cmsg').textContent=ids.length?'Geen woorden die hierbij passen. Kies andere lijsten of "Alle woorden".':'Kies eerst minstens één lijst.'}});
+document.addEventListener('submit',e=>{const id=e.target.id;if(['tform','zform','trform','tokform'].includes(id))e.preventDefault();
+ if(id==='tform')answer('type',document.getElementById('ans').value);
+ else if(id==='zform')answer('zin',document.getElementById('ans').value);
+ else if(id==='trform'){const i=document.getElementById('trin');const q=i.value;i.value='';doTranslate(q)}
+ else if(id==='tokform'){const v=document.getElementById('tokin').value.trim();if(v){try{localStorage.setItem(TK,v)}catch(e){}renderProgress();syncNow()}}});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.id==='quota'){S.set.quota=+t.value;dirty(null,null,true);renderTop()}
+ else if(t.id==='autos'){S.set.speak=t.checked;dirty(null,null,true)}
+ else if(t.id==='wweek'){WF.week=t.value;WF.q='';renderWords()}});
+let qT=0;document.addEventListener('input',e=>{if(e.target.id==='wq'){clearTimeout(qT);qT=setTimeout(()=>{WF.q=e.target.value;renderWords();const i=document.getElementById('wq');i.focus();i.setSelectionRange(i.value.length,i.value.length)},250)}});
+document.addEventListener('keydown',e=>{if(!SES||!SES.cur||TAB!=='oefen')return;const k=SES.cur.kind,a=SES.ans;
+ if(e.key==='Enter'&&e.target.id!=='ans'){const nb=document.getElementById('nextb');if(nb&&(!a||!a.pending)&&(k==='intro'||a||k==='flash')){e.preventDefault();nb.click()}return}
+ if(a||e.target.tagName==='INPUT')return;const n=+e.key;
+ if((k==='mc-nl'||k==='mc-en')&&n>=1&&n<=SES.cur.opts.length)answer('mc',String(n-1));
+ if(k==='art'&&(n===1||n===2))answer('art',n===1?'de':'het');
+ if(k==='flash'&&e.key===' '&&!SES.flip){e.preventDefault();SES.flip=true;renderPractice()}});
+loadLocal();try{applyExtra(JSON.parse(localStorage.getItem(XK)||'null'))}catch(e){}S.my.forEach(x=>addMy(x));updHead();render();syncNow();resolvePending();
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
