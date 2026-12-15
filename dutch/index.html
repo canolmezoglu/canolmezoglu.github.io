@@ -1189,7 +1189,7 @@ const dueWords=()=>{const t=today();return ALL.filter(w=>isDue(w,t)).sort((a,b)=
 function missWords(){const cut=addD(today(),-7),seenK=new Set(),o=[];for(let k=S.mist.length-1;k>=0;k--){const x=S.mist[k];if(x.t<cut)break;const L=BY[x.l];const w=L&&L.words[x.i];if(w&&!seenK.has(w)){seenK.add(w);o.push(w)}}return o}
 function studyPlan(){const t=today(),due=dueWords().filter(w=>inWeek(w.list)),nw=newWords(newLeft());return {due,nw}}
 function reviewPlan(){const due=dueWords(),ds=new Set(due),miss=missWords().filter(w=>!ds.has(w)).slice(0,20);return {due,miss}}
-const newLeft=()=>Math.max(0,S.set.quota-((S.log[today()]||{}).nw||0));
+const newLeft=()=>{const L=S.log[today()]||{};return Math.max(0,S.set.quota+(L.bonus||0)-(L.nw||0))};
 function listStats(id){const c=[0,0,0,0,0,0];BY[id].words.forEach(w=>c[cat(w)]++);const n=BY[id].words.length||1;return {n,unseen:c[0],known:c[4]+c[5],learn:c[1]+c[2]+c[3]}}
 
 /* ---------- top ---------- */
@@ -1205,7 +1205,7 @@ function renderTop(){
  document.getElementById('today').innerHTML=`<h2>Vandaag · week ${cw.n}</h2>
   <div class="nums"><div><b>${nw.length}</b><span>nieuw deze week</span></div><div><b>${rN}</b><span>te herhalen${RP.miss.length?' ('+RP.miss.length+' recente fouten)':''}</span></div></div>
   <div class="wprog"><span>Week ${cw.n}</span>${weekBadge(cw)}<span class="muted">${weekStats(cw).seen} gezien, ${weekStats(cw).lrn} geleerd van ${weekStats(cw).n}</span></div><p class="from">${nw.length?'Nieuw uit: '+esc(src.join('; ')):'Je dagdoel voor nieuwe woorden is gehaald.'} ${esc(fin)}</p>
-  <div class="modes"><button class="go" data-a="study">${sN?'Leren · week '+cw.n+' ('+sN+')':'Leren · week '+cw.n+' (extra)'}</button><button class="go alt" data-a="review" ${rN||ALL.some(hard)?'':'disabled'}>${rN?'Herhalen ('+Math.min(rN,100)+')':'Herhalen · moeilijke woorden'}</button></div><p class="from" style="font-size:14px">Leren: nieuwe woorden en herhaling van deze week. Herhalen: alles wat vandaag terug moet komen, uit alle weken, plus je fouten van de laatste 7 dagen.</p>
+  <div class="modes"><button class="go" data-a="study">${sN?'Leren · week '+cw.n+' ('+sN+')':'Extra oefenen · week '+cw.n}</button>${!nw.length&&ALL.some(w=>inWeek(w.list)&&!seen(w))?'<button class="go alt" data-a="more">+10 nieuwe woorden</button>':''}<button class="go alt" data-a="review" ${rN||ALL.some(hard)?'':'disabled'}>${rN?'Herhalen ('+Math.min(rN,100)+')':'Herhalen · moeilijke woorden'}</button></div><p class="from" style="font-size:14px">Leren: nieuwe woorden en herhaling van deze week. Herhalen: alles wat vandaag terug moet komen, uit alle weken, plus je fouten van de laatste 7 dagen.</p>
   <label class="quota" for="quota">Nieuwe woorden per dag <select id="quota">${[10,15,20,25,30,40].map(q=>`<option${q===S.set.quota?' selected':''}>${q}</option>`).join('')}</select>
    <span><input type="checkbox" id="autos" ${S.set.speak?'checked':''}> uitspreken</span></label>`}
 
@@ -1214,7 +1214,7 @@ let SES=null;
 function start(items,label,mode){SES={q:items,pos:0,n:0,ok:0,mode:mode||'auto',label,cur:null,ans:null};tab('oefen');next()}
 function startStudy(){const {due,nw}=studyPlan();const q=[];let j=0;const d=shuffle(due.slice(0,80));
  d.forEach((w,i)=>{q.push({w,t:0});if(i%3===1&&j<nw.length)q.push({w:nw[j++],t:0,intro:1})});while(j<nw.length)q.push({w:nw[j++],t:0,intro:1});
- if(!q.length){const ws=ALL.filter(w=>inWeek(w.list)&&seen(w)).sort((a,b)=>(peek(a).b-peek(b).b)||((peek(b).w||0)-(peek(a).w||0))).slice(0,15);ws.forEach(w=>q.push({w,t:0}))}
+ if(!q.length){const ws=wshuffle(ALL.filter(w=>inWeek(w.list)&&seen(w))).slice(0,15);ws.forEach(w=>q.push({w,t:0}))}
  if(!q.length)return;start(q,'Leren · week '+curWeek().n,'auto')}
 function startMistakes(){const ws=shuffle(missWords()).slice(0,30);if(!ws.length)return;start(ws.map(w=>({w,t:0})),'Mijn fouten','mix')}
 function startReview(){const {due,miss}=reviewPlan();let q=[...shuffle(due).slice(0,80),...shuffle(miss)].map(w=>({w,t:0}));
@@ -1346,6 +1346,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  else if(a==='say')say(b.dataset.s);
  else if(a==='today'||a==='study')startStudy();
  else if(a==='review')startReview();
+ else if(a==='more'){const t=today(),L=S.log[t]||(S.log[t]={n:0,c:0,nw:0});L.bonus=(L.bonus||0)+10;dirty();startStudy()}
  else if(a==='gmatch')startMatch();
  else if(a==='gspeed')startSpeed();
  else if(a==='gtap')matchTap(+v);
