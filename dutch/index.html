@@ -234,7 +234,7 @@ th{font-size:14px;color:var(--mut);font-weight:600}
 .acbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.acbar .pchw{margin-left:0}.acbar .lsw{margin-right:0}.acbar .pchip{font-size:16px;padding:6px 14px 6px 8px;background:rgba(255,255,255,.16)}.pchip .pav{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#ffd43b;color:#1a1033;font:800 15px/1 Archivo,sans-serif}.pchip .pacc{opacity:.75;font-weight:400;font-size:14px}\n.wsets{display:grid;gap:10px;margin-top:10px}.wset{display:flex;flex-direction:column;gap:3px;text-align:left;background:var(--tile);border:2px solid var(--line);border-radius:14px;padding:14px 16px;color:inherit;font:inherit;cursor:pointer}.wset.on{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}.wset b{font-size:18px}.wset small{color:var(--blue);font-weight:700}.intro .wset{background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.3)}.intro .wset.on{border-color:#ffd43b;box-shadow:inset 0 0 0 1px #ffd43b}.intro .wset small{color:#ffd43b}.intro .wset span{opacity:.9}
 .pk{transition:filter .3s;cursor:pointer;border-radius:4px}.pk.bl{filter:blur(7px)}.notok .sendb{display:none}
 .helpv{z-index:60}.helpc{max-width:520px;max-height:92vh;overflow:auto}.helpc h3{font-size:19px;color:#ffd43b;margin:18px 0 6px}.helpc ol,.helpc ul{padding-left:1.3em;margin:0}.helpc li{margin:6px 0;line-height:1.45}.lnk{background:none;border:0;padding:0;color:inherit;text-decoration:underline;font:inherit;cursor:pointer}
-.clf{display:grid;gap:10px;max-width:460px}.clf input{min-height:50px;border:2px solid var(--line);border-radius:10px;padding:8px 14px;font-size:17px;background:var(--bg);color:var(--ink)}.edb{background:none;border:0;padding:2px 4px;font-size:14px;cursor:pointer;opacity:.7;vertical-align:1px}.edb:hover{opacity:1}.tlsel{width:100%;min-height:44px;border-radius:9px;border:1px solid var(--line);padding:6px 10px;font:inherit;font-size:17px;background:#fff;color:#111}.vinf{margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--tile);font-size:15px}.vtab{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin-top:6px}.vtab span{color:var(--mut)}.tsrc{font-size:12px;margin:2px 0 0}
+.trsug{font-size:15px;margin-top:4px;color:var(--or,#c2410c)}.clf{display:grid;gap:10px;max-width:460px}.clf input{min-height:50px;border:2px solid var(--line);border-radius:10px;padding:8px 14px;font-size:17px;background:var(--bg);color:var(--ink)}.edb{background:none;border:0;padding:2px 4px;font-size:14px;cursor:pointer;opacity:.7;vertical-align:1px}.edb:hover{opacity:1}.tlsel{width:100%;min-height:44px;border-radius:9px;border:1px solid var(--line);padding:6px 10px;font:inherit;font-size:17px;background:#fff;color:#111}.vinf{margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--tile);font-size:15px}.vtab{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin-top:6px}.vtab span{color:var(--mut)}.tsrc{font-size:12px;margin:2px 0 0}
 .hsg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,15em),1fr));gap:10px}.hsb{background:var(--tile);border-radius:12px;padding:10px 12px}.hsb h4{margin:0 0 4px;font-size:16px}.hsl{list-style:none;padding:0;margin:0}.hsl li{display:grid;grid-template-columns:2em 1fr auto;gap:6px;padding:3px 0;align-items:center}.hsl li.me{background:rgba(255,212,59,.25);border-radius:6px}
 .langs{display:flex;gap:8px;margin-top:8px}
 </style>
@@ -1060,8 +1060,8 @@ async function syncNow(){
  if(!navigator.onLine){setSync('off');return}
  if(GH.busy){GH.again=true;return}GH.busy=true;setSync('load');
  try{
-  const X=await ghGet('extra.json');if(X){try{localStorage.setItem(XK,JSON.stringify(X))}catch(e){}applyExtra(X)}
-  await syncProfiles();
+  const fresh=!GH.xat||Date.now()-GH.xat>600000||GH.pdirty;if(fresh){const X=await ghGet('extra.json');if(X){try{localStorage.setItem(XK,JSON.stringify(X))}catch(e){}applyExtra(X)}
+  await syncProfiles();GH.xat=Date.now()}
   const R=await ghGet(PPATH);mergeState(R);saveLocal();
   const out=JSON.stringify(S,(k,v)=>k==='synced'?undefined:v);if(out!==GH.last||!R){await ghPut(PPATH,S,'Voortgang '+today());GH.last=out}
   const rep=report();const rs=JSON.stringify(rep);if(rep.answered&&rs!==GH.lastRep){const p=RPATH(rep.date);if(!(p in GH.sha)){try{await ghGet(p)}catch(e){}}await ghPut(p,rep,'Rapport '+rep.date);GH.lastRep=rs}
@@ -1504,7 +1504,7 @@ function weakForms(inf){const s=stemOf(inf),raw=inf.replace(/en$/,'');const last
  if(pre){const f=weakOrIrr(inf.slice(pre.length));return {sep:pre,ot:f.ot+' … '+pre,vs:f.vs+' … '+pre,vp:f.vp+' … '+pre,vd:pre+f.vd}}
  const ge=NOSEP.has(inf)||insP(inf)?'':'ge';const gs=ge&&/^[eiu]/.test(s)?'ge'+{e:'ë',i:'ï',u:'ü'}[s[0]]+s.slice(1):ge+s;return {ot:s+(/t$/.test(s)?'':'t'),vs:s+(kof?'te':'de'),vp:s+(kof?'ten':'den'),vd:gs+(/[td]$/.test(s)?'':suf)}}
 const NOSEP=new Set(['overtuigen','overnachten','overleggen','overwegen','overleven','overlijden','overhandigen','overschrijden','overstromen','overvallen','overwinnen','overzien','overkomen','overtreden','ondernemen','onderzoeken','onderhouden','onderbreken','ondertekenen','onderscheiden','onderwijzen','ondersteunen','omarmen','omringen','voorspellen','voorkomen','doorzoeken','achtervolgen','weerstaan','mishandelen','verdragen','aanbidden']);
-const insP=inf=>INS.find(p=>inf.startsWith(p)&&inf.length>p.length+3&&!/^(.)\1/.test(inf.slice(p.length)));
+const insP=inf=>INS.find(p=>inf.startsWith(p)&&inf.length>p.length+3&&!/^([^aeiou])\1/.test(inf.slice(p.length)));
 const frenchEr=r=>/eren$/.test(r)&&/eer$/.test(stemOf(r))&&(r.match(/[aeiouy]+/g)||[]).length>=3;
 function weakOrIrr(inf){if(!IRR[inf]){const p=INS.find(p=>inf.startsWith(p)&&IRR[inf.slice(p.length)]&&inf.length>p.length+3&&!/^(moeten|mogen|kunnen|willen|zullen)$/.test(inf.slice(p.length)))||(NOSEP.has(inf)&&SEP.find(p=>inf.startsWith(p)&&IRR[inf.slice(p.length)]));if(p){const v=IRR[inf.slice(p.length)],f=weakOrIrr(inf.slice(p.length));return {ot:p+f.ot,vs:p+v.ps,vp:p+v.pp,vd:p+v.pc.replace(/^ge/,''),irr:1}}}const v=IRR[inf];if(v){const s=stemOf(inf);return {ot:inf==='zijn'?'is':inf==='hebben'?'heeft':inf==='kunnen'?'kan':inf==='willen'?'wil':inf==='mogen'?'mag':inf==='zullen'?'zal':inf==='gaan'?'gaat':inf==='staan'?'staat':inf==='slaan'?'slaat':inf==='komen'?'komt':inf==='nemen'?'neemt':inf==='geven'?'geeft':inf==='lezen'?'leest':inf==='worden'?'wordt':inf==='houden'?'houdt':inf==='doen'?'doet':inf==='zien'?'ziet':s+(/t$/.test(s)?'':'t'),vs:v.ps,vp:v.pp,vd:v.pc,irr:1}}return weakForms(inf)}
 function verbInfo(q){let t=String(q).trim().toLowerCase();if(!/^[a-zà-ÿ]+$/.test(t)||t.length<3)return null;const hits=[];
@@ -1666,6 +1666,51 @@ const _delProf0=delProf;delProf=function(id){_delProf0(id);try{localStorage.remo
 
 /* a PIN removed on another device (or by Claude) unlocks this one as soon as profiles sync */
 const _syncProfiles0=syncProfiles;syncProfiles=async function(){await _syncProfiles0();if(LOCK&&LOCK.forced){const p=profOf(LOCK.id);if(p&&!p.pin){const t=LOCK.then;LOCK=null;document.querySelectorAll('.lockv').forEach(x=>x.remove());t()}}};
+
+/* ---------- history: edit a translation, "did you mean", no duplicates ---------- */
+function trIn(w){return !!w&&((DICT&&DICT.nl&&DICT.nl[w]!=null)||IRR[w]||IRRF.has(w)||ALL.some(x=>strip(x.base)===w||strip(x.nl)===w))}
+function trKnown(w,deep){if(trIn(w))return true;
+ const st=w.replace(/en$/,''),forms=[w.replace(/(e|en|s|n|'s)$/,''),w.replace(/e$/,''),w.replace(/s$/,''),st.replace(/^(.*[^aeiou])([aeou])([^aeiou])$/,'$1$2$2$3'),st.replace(/([^aeiou])\1$/,'$1'),st.replace(/^(.*[^aeiou])([aeou])([^aeiou])$/,'$1$2$2$3').replace(/v$/,'f').replace(/z$/,'s')];
+ if(forms.some(f=>f!==w&&trIn(f)))return true;
+ const vs=[w+'en',w.replace(/f$/,'v')+'en',w.replace(/s$/,'z')+'en',w.replace(/([aeou])\1([^aeiou])$/,'$1$2')+'en',w.replace(/([aeou])\1([^aeiou])$/,'$1$2').replace(/f$/,'v').replace(/s$/,'z')+'en',w+w.slice(-1)+'en'];
+ if(vs.some(v=>v!==w&&isVerb(v)))return true;const h=verbInfo(w);if(h&&h.length)return true;
+ if(!deep)for(const p of SEP)if(w.startsWith(p)&&w.length>p.length+2&&trKnown(w.slice(p.length),true))return true;return false}
+const TRSUG=new Map();
+function trSuggest(q){q=String(q||'').trim().toLowerCase();if(!/^[a-zà-ÿ]{4,}$/.test(q)||!DICT)return '';if(TRSUG.has(q))return TRSUG.get(q);let best='';
+ if(!trKnown(q)){const AB='abcdefghijklmnopqrstuvwxyz',tp=[],dl=[],far=[];for(let i=0;i<q.length;i++){dl.push(q.slice(0,i)+q.slice(i+1));if(i<q.length-1)tp.push(q.slice(0,i)+q[i+1]+q[i]+q.slice(i+2))}
+  for(let i=0;i<=q.length;i++)for(const c of AB){far.push(q.slice(0,i)+c+q.slice(i));if(i<q.length)far.push(q.slice(0,i)+c+q.slice(i+1))}
+  const steps=[[tp,trIn],[dl,trIn],[tp,c=>trKnown(c)],[dl,c=>trKnown(c)],[far,trIn]];
+  for(const [cs,f] of steps){for(const c of cs){if(c!==q&&f(c)){best=c;break}}if(best)break}}
+ TRSUG.set(q,best);return best}
+const _trRow0=trRow;trRow=function(x,idx){let h=_trRow0(x,idx);
+ const ed=`<button class="btn sm" data-a="tredit" data-v="${idx}" aria-label="${T_('Vertaling aanpassen','Edit translation')}">✏️</button>`;h=h.replace(`<button class="btn sm" data-a="trdel"`,ed+`<button class="btn sm" data-a="trdel"`);
+ if(x.dir!=='en-nl'&&x.st!=='lijst'){const sg=trSuggest(x.q);if(sg)h=h.replace('<div class="trm">',`<div class="trsug">${T_('Bedoel je','Did you mean')}: <button class="lnk" data-a="trsug" data-v="${esc(sg)}">${esc(sg)}</button>?</div><div class="trm">`)}return h};
+function trEdit(i){const x=S.tr[i];if(!x)return;document.querySelectorAll('.ovv').forEach(y=>y.remove());const d=document.createElement('div');d.className='celeb lockv ovv';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d._i=i;
+ d.innerHTML=`<form class="celebc" id="treditform" style="text-align:left;max-width:440px"><h2 style="font-size:24px;margin:0 0 6px">✏️ ${esc(x.q)}</h2><p style="margin:0 0 10px">${T_('Schrijf de juiste vertaling. Staat het woord in Mijn woorden, dan oefen je voortaan met jouw vertaling.','Write the right translation. If the word is in My words, you will practise with your translation from now on.')}</p>
+ <input id="tredin" class="pinin" style="width:100%;text-align:left;letter-spacing:0;font-size:18px" maxlength="120" value="${esc(x.r||'')}" aria-label="${T_('Vertaling','Translation')}"><div class="row" style="margin-top:14px"><button class="go">${T_('Opslaan','Save')}</button><button type="button" class="btn" data-a="ovx">${T_('Annuleren','Cancel')}</button></div></form>`;
+ d.addEventListener('click',e=>{if(e.target===d)d.remove()});document.body.appendChild(d);setTimeout(()=>{const n=document.getElementById('tredin');if(n){n.focus();n.select()}},50)}
+function trEditSave(i,v){const x=S.tr[i];v=String(v||'').trim().slice(0,120);if(!x||!v)return;const oldNl=x.dir==='en-nl'?x.r:x.q;x.r=v;x.ed=1;if(x.st==='wacht')x.st='ok';if(!x.dir)x.dir='nl-en';
+ const m=S.my.find(y=>strip(y.nl)===strip(oldNl));if(m){if(x.dir==='en-nl'){m.nl=v.split(/[;,]/)[0].trim()}else{m.en=v;S.ov=S.ov||{};S.ov['MY|'+m.nl]=v;try{applyMeanings()}catch(e){}}}
+ dirty();document.querySelectorAll('.ovv').forEach(y=>y.remove());renderTr()}
+document.addEventListener('submit',e=>{if(e.target.id==='treditform'){e.preventDefault();const d=e.target.closest('.ovv');if(d)trEditSave(d._i,document.getElementById('tredin').value)}},true);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+ if(a==='tredit')trEdit(+b.dataset.v);else if(a==='trsug'){const i=document.getElementById('trin');if(i)i.value=b.dataset.v;doTranslate(b.dataset.v)}});
+/* a new lookup replaces older entries for the same word; old "waiting" duplicates are cleaned up */
+function trDedupe(){const seen=new Set(),del=[];S.tr=S.tr.filter(x=>{const k=String(x.q).trim().toLowerCase();if(seen.has(k)){del.push(x.at+'|'+x.q);return false}if(x.st!=='wacht'||!S.tr.some(y=>y!==x&&String(y.q).trim().toLowerCase()===k&&y.st!=='wacht'))seen.add(k);else{del.push(x.at+'|'+x.q);return false}return true});if(del.length){(S.trDel||(S.trDel=[])).push(...del);return true}return false}
+const _doTranslate0=doTranslate;doTranslate=async function(q){await _doTranslate0(q);if(trDedupe()){dirty();renderTr()}};
+setTimeout(()=>{if(trDedupe()){dirty();if(TAB==='vertaal')renderTr()}},800);
+
+/* ---------- translate: typos come back untranslated; retry as Dutch, then say so instead of "waiting" ---------- */
+async function gtxSl(q,sl,tl){const r=await tm(fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl='+sl+'&tl='+tl+'&dt=t&dt=bd&q='+encodeURIComponent(q)));if(!r.ok)throw new Error('tr '+r.status);return r.json()}
+const _translate0=translate;translate=async function(q){let t;try{t=await _translate0(q)}catch(e){await new Promise(r=>setTimeout(r,1200));t=await _translate0(q)}
+ if(t.dir==='nl-en'&&strip(t.r)===strip(q)){try{const j=await gtxSl(q,'nl','en');const r=(j[0]||[]).map(x=>x[0]).join('').trim();const dict=(j[1]||[]).slice(0,3).map(d=>d[0]+': '+d[1].slice(0,4).join(', '));if(r&&strip(r)!==strip(q))return {r,dir:'nl-en',dict}}catch(e){}return {r:'',dir:'nl-en',dict:[],none:true}}return t};
+const _trRow1=trRow;trRow=function(x,idx){let h=_trRow1(x,idx);
+ if(!x.r&&x.st==='ok')h=h.replace('<span class="muted">wacht op internet</span>',`<span class="muted">${T_('geen vertaling gevonden','no translation found')}</span>`);
+ else if(!x.r&&navigator.onLine)h=h.replace('<span class="muted">wacht op internet</span>',`<span class="muted">${T_('nog niet vertaald','not translated yet')}</span> <button class="btn sm" data-a="trretry" data-v="${idx}">${T_('Opnieuw','Retry')}</button>`);
+ return h};
+async function trRetry(i){const x=S.tr[i];if(!x)return;try{const t=await translate(x.q);x.r=t.r;x.dir=t.dir;x.dict=t.dict;x.st='ok';autoSave(x);dirty()}catch(e){}renderTr()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a="trretry"]');if(b)trRetry(+b.dataset.v)});
+setInterval(()=>{if(navigator.onLine&&document.visibilityState==='visible'&&S.tr.some(x=>x.st==='wacht'))resolvePending()},30000);
 
 /* ---------- English menus ---------- */
 let LANG=(()=>{try{return localStorage.getItem('nl-b1-lang')||'nl'}catch(e){return 'nl'}})();
