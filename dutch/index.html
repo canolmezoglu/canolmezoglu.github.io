@@ -1063,7 +1063,7 @@ async function syncNow(){
   const X=await ghGet('extra.json');if(X){try{localStorage.setItem(XK,JSON.stringify(X))}catch(e){}applyExtra(X)}
   await syncProfiles();
   const R=await ghGet(PPATH);mergeState(R);saveLocal();
-  const out=JSON.stringify(S);if(out!==GH.last||!R){await ghPut(PPATH,S,'Voortgang '+today());GH.last=out}
+  const out=JSON.stringify(S,(k,v)=>k==='synced'?undefined:v);if(out!==GH.last||!R){await ghPut(PPATH,S,'Voortgang '+today());GH.last=out}
   const rep=report();const rs=JSON.stringify(rep);if(rep.answered&&rs!==GH.lastRep){const p=RPATH(rep.date);if(!(p in GH.sha)){try{await ghGet(p)}catch(e){}}await ghPut(p,rep,'Rapport '+rep.date);GH.lastRep=rs}
   S.set.synced=new Date().toISOString();saveLocal();setSync('ok');renderTop();if(!(TAB==='oefen'&&SES)&&!(TAB==='spelen'&&G))renderPanel()}
  catch(e){setSync(String(e.message).includes('401')||String(e.message).includes('403')?'auth':'err');clearTimeout(GH.timer);GH.timer=setTimeout(syncNow,60000)}
@@ -1113,8 +1113,14 @@ function trRow(x,idx){const nl=x.dir==='en-nl'?x.r:x.q;const when=x.src==='rever
  return `<li class="tri"><div class="trq"><b>${esc(x.q)}</b>${x.dir!=='en-nl'?spk(x.q):''}<span class="muted"> → </span>${x.r?`<b>${esc(x.r)}</b>${x.dir==='en-nl'?spk(x.r):''}`:'<span class="muted">wacht op internet</span>'}</div>
  ${x.dict&&x.dict.length?`<div class="muted trd">${x.dict.map(esc).join(' · ')}</div>`:''}${x.r?trVerb(x):''}
  <div class="trm"><span class="muted">${when}${x.st==='lijst'?' · staat in '+esc((x.lists||[]).join(', ')):x.st==='wb'?' · offline woordenboek':''}</span><span>${x.r&&x.st!=='lijst'?(inMy(x)?'<span class="tag e">in Mijn woorden</span>':`<button class="btn sm" data-a="tradd" data-v="${idx}">Oefenen</button>`):''}<button class="btn sm" data-a="trdel" data-v="${idx}" aria-label="Verwijder ${esc(x.q)}">✕</button></span></div></li>`}
-function trVerb(x){let nl=String(x.dir==='en-nl'?x.r:x.q).toLowerCase().split(/[;,]/)[0].trim().replace(/^(om te|te|to) /,'');const ws=nl.match(/[a-zà-ÿ]+/g)||[];if(!ws.length||ws.length>3)return '';
- if(ws.length===1)return verbHTML(ws[0]);const skip=/^(ik|jij|je|hij|zij|ze|wij|we|jullie|u|het|de|een|is|ben|bent|zijn|was|waren|heb|hebt|heeft|hebben|had|hadden|niet|wel|ook|er|om|te|in|op|aan|met|van|voor)$/;for(const w of ws){if(skip.test(w))continue;const h=verbHTML(w);if(h)return h}return ''}
+function trVerb(x){const nlRaw=String(x.dir==='en-nl'?x.r:x.q).toLowerCase().split(/[;,]/)[0].trim(),enRaw=String(x.dir==='en-nl'?x.q:x.r).toLowerCase().split(';')[0].trim();
+ if(/,\s*(de|het)\b/.test(String(x.dir==='en-nl'?x.r:x.q).toLowerCase())||/^(de|het|een) /.test(nlRaw))return '';
+ const nl=nlRaw.replace(/^(om te|te|to) /,''),ws=nl.match(/[a-zà-ÿ]+/g)||[];if(!ws.length||ws.length>3)return '';
+ const dict=(x.dict||[]).map(d=>String(d).toLowerCase()),dVerb=dict.some(d=>d.startsWith('verb')),dOther=dict.length&&!dVerb;if(dOther)return '';
+ const en1=enRaw.split(/[,(]/)[0].trim(),toV=/^to /.test(en1)||dVerb,w1=en1.replace(/^to /,'').split(/\s+/)[0]||'';
+ const ok=x.dir==='en-nl'?(h=>h[1]==='inf'||dVerb):(h=>toV&&h[1]==='inf'||dVerb||(h[1]==='ot'&&/s$/.test(w1))||((h[1]==='vs'||h[1]==='vp')&&(/ed$/.test(w1)||/^(was|were|went|came|saw|took|gave|got|made|said|knew|thought|brought|bought|ran|fell|felt|fled|led|met|sat|lay|lit|kept|left|lost|found|held|told|sold|stood|understood|wrote|rode|drove|ate|drank|sang|swam|began|broke|spoke|chose|froze|woke|wore|tore|swore|threw|grew|flew|drew|blew|forgot|hid|bit|shot|fought|caught|taught|sought|put|cut|hit|let|set|shut|hurt|became|rose|sank|struck|stuck|hung|won|dug|fed|read|slept|wept|meant|heard|paid|laid|did|had|sent|spent|built|lent|bent|shone|sought|forgave|forbade|overcame)$/.test(w1)))||(h[1]==='vd'&&/(ed|en|wn|ne|ght|t|d|ung|unk|um|un)$/.test(w1)));
+ const skip=/^(ik|jij|je|hij|zij|ze|wij|we|jullie|u|zich|me|mij|het|de|een|is|ben|bent|zijn|was|waren|heb|hebt|heeft|hebben|had|hadden|niet|wel|ook|er|om|te|in|op|aan|met|van|voor)$/;
+ for(const w of ws){if(ws.length>1&&skip.test(w))continue;if(toV&&/en$/.test(w)&&isVerb(w)&&x.dir!=='en-nl'){const h=verbHTML([[w,'inf']]);if(h)return h}const h=verbHTML(w,ok);if(h)return h}return ''}
 function renderTr(){const el=document.getElementById('p-vertaal');if(!el)return;const cur=document.getElementById('trin');const val=cur?cur.value:'';
  el.innerHTML=`<h2 class="sec">Vertalen</h2><p class="muted" style="margin:0 0 12px">Typ een Nederlands of Engels woord of zin. Woorden die je opzoekt komen vanzelf in Mijn woorden en worden gevraagd bij Leren en Herhalen. Zonder internet zoekt de app in het ingebouwde woordenboek; zinnen worden later vertaald.</p>
  <form id="trform" class="typ"><input id="trin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="bijv. solliciteren" aria-label="Te vertalen" value="${esc(val)}"><button class="btn pri">Vertaal</button></form>
@@ -1485,19 +1491,22 @@ setTimeout(()=>{glossFetch();updGlb()},1200);window.addEventListener('online',()
 /* ---------- verb forms in Vertalen ---------- */
 const IRR={};IRRRAW.split('\n').forEach(l=>{const [i,ps,pp,pc]=l.split(',');if(!i)return;IRR[i]={i,ps,pp,pc}});
 const IRRF=new Map();Object.values(IRR).forEach(v=>{[[v.ps,'vs'],[v.pp,'vp'],[v.pc,'vd']].forEach(([f,t])=>{if(f&&!IRRF.has(f))IRRF.set(f,[v.i,t])})});
-const SEP=['terug','samen','thuis','achter','binnen','buiten','door','mee','aan','af','bij','in','na','om','op','over','toe','uit','voor','weg','neer','los','vast','langs','tegen'];
-const INS=['be','ge','her','ont','ver','er'];
+const SEP=['vol','rond','onder','terug','samen','thuis','achter','binnen','buiten','door','mee','aan','af','bij','in','na','om','op','over','toe','uit','voor','weg','neer','los','vast','langs','tegen'];
+const INS=['be','ge','her','ont','ver','er','mis'];
 const TNAME={inf:['infinitief / meervoud tegenwoordige tijd','infinitive / present plural'],ot:['tegenwoordige tijd, enkelvoud','present tense, singular'],vs:['verleden tijd, enkelvoud','past tense, singular'],vp:['verleden tijd, meervoud','past tense, plural'],vd:['voltooid deelwoord','past participle']};
 function isVerb(inf){if(!DICT&&!isVerb.l){isVerb.l=1;loadDict().then(()=>{if(TAB==='vertaal')renderTr()})}if(IRR[inf])return true;const w=ALL.find(x=>x.base===inf&&x.pos==='v');if(w)return true;const D=DICT&&DICT.nl;const e=D&&D[inf];return !!(e&&/[^aeiou]en$|[aeiou]n$/.test(inf)&&!/^(de|het)\|/.test(e))}
 function stemOf(inf){let s=inf.replace(/en$/,'');if(s===inf)return inf.replace(/n$/,'');const m=s.match(/^(.*?)([^aeiou])\2$/);if(m)return m[1]+m[2];
  if(/[^aeiou][aeiou][^aeiouwj]$/.test(s)&&!/(?:ij|ui|ei|ou|au|eu|oe|ie)[^aeiou]$/.test(s)&&!/^(?:be|ge|ver|ont|her|er)?[^aeiou]*[aeiou][^aeiou]$/.test(s)===false){}
- const n=s.match(/^(.*[^aeiou]|)([aeiou])([^aeiouwj])$/);if(n&&!/(ij|ui|ei|ou|au|eu|oe|ie)$/.test(n[1]+n[2])&&!/[aeiou]$/.test(n[1]))s=n[1]+n[2]+n[2]+n[3];
+ const n=s.match(/^(.*[^aeiou]|)([aeou])([^aeiouwj])$/);if(n&&!(n[2]==='e'&&/[aeiouy]/.test(n[1])&&(/[lnm]$/.test(n[3])||(n[3]==='r'&&/(pp|tt|kk|mm|nn|dd|bb|gg|nd|ld|rd|st|ng|nk)$|(ei|ui|ou|au|ij|oe|ie|eu|aa|oo|uu)[^aeiou]+$|(bet|gad|and|zek|lev|schem|schat|sid|ijv|mijm|hamst|slent)$/.test(n[1]))))&&!/(ij|ui|ei|ou|au|eu|oe|ie)$/.test(n[1]+n[2])&&!/[aeiou]$/.test(n[1]))s=n[1]+n[2]+n[2]+n[3];
  return s.replace(/v$/,'f').replace(/z$/,'s')}
 function weakForms(inf){const s=stemOf(inf),raw=inf.replace(/en$/,'');const last=raw.slice(-1),kof=/[tkfsp]$|ch$/.test(raw)&&!/[vz]$/.test(raw);const suf=kof?'t':'d';
- const pre=SEP.find(p=>inf.startsWith(p)&&inf.length>p.length+3&&isVerb(inf.slice(p.length)));
+ const pre=NOSEP.has(inf)?null:SEP.find(p=>inf.startsWith(p)&&inf.length>p.length+3&&!frenchEr(inf.slice(p.length))&&(isVerb(inf.slice(p.length))||/[^aeiou]igen$/.test(inf.slice(p.length))));
  if(pre){const f=weakOrIrr(inf.slice(pre.length));return {sep:pre,ot:f.ot+' … '+pre,vs:f.vs+' … '+pre,vp:f.vp+' … '+pre,vd:pre+f.vd}}
- const ge=INS.some(p=>inf.startsWith(p)&&inf.length>p.length+3)?'':'ge';return {ot:s+(/t$/.test(s)?'':'t'),vs:s+(kof?'te':'de'),vp:s+(kof?'ten':'den'),vd:ge+s+(/[td]$/.test(s)?'':suf)}}
-function weakOrIrr(inf){const v=IRR[inf];if(v){const s=stemOf(inf);return {ot:inf==='zijn'?'is':inf==='hebben'?'heeft':inf==='kunnen'?'kan':inf==='willen'?'wil':inf==='mogen'?'mag':inf==='zullen'?'zal':inf==='gaan'?'gaat':inf==='staan'?'staat':inf==='slaan'?'slaat':inf==='doen'?'doet':inf==='zien'?'ziet':s+(/t$/.test(s)?'':'t'),vs:v.ps,vp:v.pp,vd:v.pc,irr:1}}return weakForms(inf)}
+ const ge=NOSEP.has(inf)||insP(inf)?'':'ge';const gs=ge&&/^[eiu]/.test(s)?'ge'+{e:'ë',i:'ï',u:'ü'}[s[0]]+s.slice(1):ge+s;return {ot:s+(/t$/.test(s)?'':'t'),vs:s+(kof?'te':'de'),vp:s+(kof?'ten':'den'),vd:gs+(/[td]$/.test(s)?'':suf)}}
+const NOSEP=new Set(['overtuigen','overnachten','overleggen','overwegen','overleven','overlijden','overhandigen','overschrijden','overstromen','overvallen','overwinnen','overzien','overkomen','overtreden','ondernemen','onderzoeken','onderhouden','onderbreken','ondertekenen','onderscheiden','onderwijzen','ondersteunen','omarmen','omringen','voorspellen','voorkomen','doorzoeken','achtervolgen','weerstaan','mishandelen','verdragen','aanbidden']);
+const insP=inf=>INS.find(p=>inf.startsWith(p)&&inf.length>p.length+3&&!/^(.)\1/.test(inf.slice(p.length)));
+const frenchEr=r=>/eren$/.test(r)&&/eer$/.test(stemOf(r))&&(r.match(/[aeiouy]+/g)||[]).length>=3;
+function weakOrIrr(inf){if(!IRR[inf]){const p=INS.find(p=>inf.startsWith(p)&&IRR[inf.slice(p.length)]&&inf.length>p.length+3&&!/^(moeten|mogen|kunnen|willen|zullen)$/.test(inf.slice(p.length)))||(NOSEP.has(inf)&&SEP.find(p=>inf.startsWith(p)&&IRR[inf.slice(p.length)]));if(p){const v=IRR[inf.slice(p.length)],f=weakOrIrr(inf.slice(p.length));return {ot:p+f.ot,vs:p+v.ps,vp:p+v.pp,vd:p+v.pc.replace(/^ge/,''),irr:1}}}const v=IRR[inf];if(v){const s=stemOf(inf);return {ot:inf==='zijn'?'is':inf==='hebben'?'heeft':inf==='kunnen'?'kan':inf==='willen'?'wil':inf==='mogen'?'mag':inf==='zullen'?'zal':inf==='gaan'?'gaat':inf==='staan'?'staat':inf==='slaan'?'slaat':inf==='komen'?'komt':inf==='nemen'?'neemt':inf==='geven'?'geeft':inf==='lezen'?'leest':inf==='worden'?'wordt':inf==='houden'?'houdt':inf==='doen'?'doet':inf==='zien'?'ziet':s+(/t$/.test(s)?'':'t'),vs:v.ps,vp:v.pp,vd:v.pc,irr:1}}return weakForms(inf)}
 function verbInfo(q){let t=String(q).trim().toLowerCase();if(!/^[a-zà-ÿ]+$/.test(t)||t.length<3)return null;const hits=[];
  if(IRR[t])hits.push([t,'inf']);if(IRRF.has(t))hits.push(IRRF.get(t));
  for(const pre of SEP){if(t.startsWith(pre)&&t.length>pre.length+3){const r=t.slice(pre.length);if(IRRF.has(r)){const [i,k]=IRRF.get(r);if(k==='vd')hits.push([pre+i,'vd'])}}}
@@ -1508,7 +1517,7 @@ function verbInfo(q){let t=String(q).trim().toLowerCase();if(!/^[a-zà-ÿ]+$/.te
  for(const c of cands){const [inf0,k,pre]=c.split('|');const inf=(pre||'')+inf0;if(inf!==t&&isVerb(pre?inf0:inf)&&!IRR[pre?inf0:inf])hits.push([inf,k])}
  if(!hits.length&&t.endsWith('en')&&isVerb(t))hits.push([t,'inf']);
  const seen=new Set();return hits.filter(h=>{const k=h.join();if(seen.has(k))return false;seen.add(k);return true}).slice(0,2)}
-function verbHTML(q){const hs=verbInfo(q);if(!hs||!hs.length)return '';return hs.map(([inf,k])=>{const f=weakOrIrr(inf),aux=/^(gaan|komen|worden|zijn|blijven|vallen|sterven|verdwijnen|beginnen|vertrekken|verhuizen|stijgen|groeien|gebeuren|ontstaan|lukken|slagen|terugkomen|aankomen|opstaan|weggaan|meegaan|binnenkomen|uitgaan)$/.test(inf)?T_('is','is'):T_('heeft','has');
+function verbHTML(q,ok){let hs=Array.isArray(q)?q:verbInfo(q);if(hs&&ok)hs=hs.filter(ok);if(!hs||!hs.length)return '';return hs.map(([inf,k])=>{const f=weakOrIrr(inf),aux=/^(gaan|komen|worden|zijn|blijven|vallen|verschijnen|verdrinken|overlijden|overkomen|ontsnappen|toenemen|afnemen|opgroeien|terugkeren|veranderen|verdwijnen|vluchten|landen|springen|lopen|rennen|sterven|verdwijnen|beginnen|vertrekken|verhuizen|stijgen|groeien|gebeuren|ontstaan|lukken|slagen|terugkomen|aankomen|opstaan|weggaan|meegaan|binnenkomen|uitgaan)$/.test(inf)?'is':'heeft';
  return `<div class="vinf"><div><b>${esc(inf)}</b> · ${esc(T_(TNAME[k][0],TNAME[k][1]))}${f.irr?' · <span class="tag x" style="margin:0">'+T_('onregelmatig','irregular')+'</span>':''}</div><div class="vtab"><span>${T_('nu','now')}</span><b>hij ${esc(f.ot)} · wij ${esc(inf.startsWith(f.sep||'#')?inf.slice(f.sep.length)+' … '+f.sep:inf)}</b><span>${T_('vroeger','past')}</span><b>hij ${esc(f.vs)} · wij ${esc(f.vp)}</b><span>${T_('voltooid','perfect')}</span><b>hij ${aux} ${esc(f.vd)}</b></div></div>`}).join('')}
 
 /* ---------- free example sentences from Tatoeba (online, cached on the device) ---------- */
