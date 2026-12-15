@@ -1615,16 +1615,15 @@ function clErr(e){const c=String(e&&e.code||''),m=String(e&&e.message||'');
 function clMsg(h){const m=document.getElementById('cloudmsg');if(m)m.innerHTML=h}
 async function cloudLogin(email,pw,create){email=String(email||'').trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return clMsg(T_('Vul een geldig e-mailadres in.','Enter a valid email address.'));if(String(pw||'').length<6)return clMsg(T_('Wachtwoord: minstens 6 tekens.','Password: at least 6 characters.'));
  clMsg(T_('Bezig…','Working…'));
- try{if(create){const j=await sbFetch('/auth/v1/signup?redirect_to='+encodeURIComponent(SITE),{method:'POST',body:JSON.stringify({email,password:pw})});
-   if(!j||!j.access_token){clMsg('✉️ '+T_('Bijna klaar! Open de link in de e-mail die we je stuurden (kijk ook in spam). Daarna kun je hier inloggen.','Almost done! Open the link in the email we sent you (check spam too). Then sign in here.'));return}setSess(j)}
-  else setSess(await sbFetch('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email,password:pw})}));
+ try{if(create)await sbFetch('/functions/v1/signup',{method:'POST',body:JSON.stringify({email,password:pw})});
+  setSess(await sbFetch('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email,password:pw})}));
   const p=profOf(PROF.cur);if(p&&!p.email){p.email=email;p.upd=Date.now();saveProf()}CL.last='';renderPanel();await cloudSync(true);if(TAB==='account')renderPanel()}
  catch(e){clMsg(clErr(e))}}
 async function cloudForgot(email){email=String(email||'').trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return clMsg(T_('Vul eerst je e-mailadres in.','Enter your email address first.'));clMsg(T_('Bezig…','Working…'));
  try{await sbFetch('/auth/v1/recover?redirect_to='+encodeURIComponent(SITE),{method:'POST',body:JSON.stringify({email})});clMsg('✉️ '+T_('Als er een account is met dit adres, staat er nu een link in je mail om een nieuw wachtwoord te kiezen.','If there is an account with this address, your email now has a link to choose a new password.'))}catch(e){clMsg(clErr(e))}}
 async function cloudOut(){const t=SB&&SB.at;SB=null;sbSave();CL.st='';CL.last='';clearTimeout(CL.timer);if(t){try{await sbFetch('/auth/v1/logout?scope=local',{method:'POST'},t)}catch(e){}}setSync(tok()?'ok':'local');renderPanel()}
 async function cloudDelete(){try{const t=await sbToken();await sbFetch('/rest/v1/rpc/delete_me',{method:'POST',body:'{}'},t);SB=null;sbSave();CL.del=false;CL.st='';setSync(tok()?'ok':'local');renderPanel();clMsg(T_('Je online account en je online gegevens zijn verwijderd. Je voortgang op dit apparaat blijft staan.','Your online account and online data are deleted. Your progress on this device stays.'))}catch(e){clMsg(clErr(e))}}
-const CLOUD_MAIL=false;/* set true once custom SMTP sends confirmation emails */
+const CLOUD_MAIL=true;/* sign-up goes through the 'signup' Edge Function (no email); Gmail SMTP set 15 Dec for password resets */
 async function cloudCfg(){if(!navigator.onLine)return;try{const j=await sbFetch('/auth/v1/settings',{});if(j&&typeof j.mailer_autoconfirm==='boolean'){const was=CL.auto;CL.auto=j.mailer_autoconfirm;if(was!==CL.auto&&TAB==='account'&&!SB)renderPanel()}}catch(e){}}
 setTimeout(cloudCfg,300);
 function cloudBox(){const h3=`<h3 style="font-size:20px;margin-bottom:8px">☁️ ${T_('Online account','Online account')}</h3>`;
