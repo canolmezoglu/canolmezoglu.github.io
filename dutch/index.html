@@ -968,7 +968,7 @@ const SPK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="c
 const spk=t=>`<button class="spk" data-a="say" data-s="${esc(t)}" aria-label="Uitspreken: ${esc(t)}">${SPK}</button>`;
 
 /* ---------- state ---------- */
-let S={srs:{},log:{},set:{quota:20,speak:false},mist:[],tr:[],my:[],trDel:[]};
+let S={srs:{},log:{},set:{quota:20,speak:false,onlyWeek:true},mist:[],tr:[],my:[],trDel:[]};
 const st=w=>{const L=S.srs[w.list]||(S.srs[w.list]={});return L[w.i]||(L[w.i]={b:0,d:'',r:0,w:0,s:0})};
 const peek=w=>S.srs[w.list]&&S.srs[w.list][w.i];
 const seen=w=>{const s=peek(w);return !!(s&&s.s)};
@@ -1077,12 +1077,13 @@ function say(t){if(!TTS)return;try{const s=String(t).replace(/,\s*(de|het)$/i,''
 
 /* ---------- plan logic ---------- */
 function curWeek(){const t=today();let c=WEEKS[0];for(const w of WEEKS)if(w.start<=t)c=w;return c}
-function order(){const c=curWeek(),got=new Set(),o=[],add=id=>{if(!got.has(id)){got.add(id);o.push(id)}};
+function inWeek(id){const c=curWeek();return c.lists.includes(id)||(c.early||[]).includes(id)||(!!BY[id].label&&(c.extra||[]).includes(id))}
+function order(){if(S.set.onlyWeek)return LISTS.map(L=>L.id).filter(inWeek);const c=curWeek(),got=new Set(),o=[],add=id=>{if(!got.has(id)){got.add(id);o.push(id)}};
  c.lists.forEach(add);(c.early||[]).forEach(add);
  WEEKS.filter(w=>w.n<c.n).forEach(w=>{w.lists.forEach(add);(w.extra||[]).forEach(add)});
  (c.extra||[]).forEach(add);WEEKS.filter(w=>w.n>c.n).forEach(w=>w.lists.forEach(add));return o}
 function newWords(n){const o=[];if(n<=0)return o;for(const id of order())for(const w of BY[id].words){if(!seen(w)){o.push(w);if(o.length>=n)return o}}return o}
-const dueWords=()=>{const t=today();return ALL.filter(w=>isDue(w,t)).sort((a,b)=>(peek(a).d||'').localeCompare(peek(b).d||''))};
+const dueWords=()=>{const t=today();return ALL.filter(w=>isDue(w,t)&&(!S.set.onlyWeek||inWeek(w.list))).sort((a,b)=>(peek(a).d||'').localeCompare(peek(b).d||''))};
 const newLeft=()=>Math.max(0,S.set.quota-((S.log[today()]||{}).nw||0));
 function listStats(id){const c=[0,0,0,0,0,0];BY[id].words.forEach(w=>c[cat(w)]++);const n=BY[id].words.length||1;return {n,unseen:c[0],known:c[4]+c[5],learn:c[1]+c[2]+c[3]}}
 
@@ -1101,7 +1102,7 @@ function renderTop(){
   <p class="from">${nw.length?'Nieuw uit: '+esc(src.join('; ')):'Je dagdoel voor nieuwe woorden is gehaald.'} ${esc(fin)}</p>
   <button class="go" data-a="today" ${due+nw.length?'':'disabled'}>${due+nw.length?'Start sessie ('+(Math.min(due,80)+nw.length)+')':'Alles gedaan voor vandaag'}</button>
   <label class="quota" for="quota">Nieuwe woorden per dag <select id="quota">${[10,15,20,25,30,40].map(q=>`<option${q===S.set.quota?' selected':''}>${q}</option>`).join('')}</select>
-   <span><input type="checkbox" id="autos" ${S.set.speak?'checked':''}> uitspreken</span></label>`}
+   <span><input type="checkbox" id="autos" ${S.set.speak?'checked':''}> uitspreken</span><span><input type="checkbox" id="onlyw" ${S.set.onlyWeek?'checked':''}> alleen deze week</span></label>`}
 
 /* ---------- session ---------- */
 let SES=null;
@@ -1264,6 +1265,7 @@ document.addEventListener('submit',e=>{const id=e.target.id;if(['tform','zform',
 document.addEventListener('change',e=>{const t=e.target;
  if(t.id==='quota'){S.set.quota=+t.value;dirty(null,null,true);renderTop()}
  else if(t.id==='autos'){S.set.speak=t.checked;dirty(null,null,true)}
+ else if(t.id==='onlyw'){S.set.onlyWeek=t.checked;dirty();renderTop()}
  else if(t.id==='wweek'){WF.week=t.value;WF.q='';renderWords()}});
 let qT=0;document.addEventListener('input',e=>{if(e.target.id==='wq'){clearTimeout(qT);qT=setTimeout(()=>{WF.q=e.target.value;renderWords();const i=document.getElementById('wq');i.focus();i.setSelectionRange(i.value.length,i.value.length)},250)}});
 document.addEventListener('keydown',e=>{if(!SES||!SES.cur||TAB!=='oefen')return;const k=SES.cur.kind,a=SES.ans;
