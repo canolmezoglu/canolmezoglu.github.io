@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://api.github.com https://translate.googleapis.com https://api.tatoeba.org https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1326,7 +1328,7 @@ document.addEventListener('submit',e=>{const id=e.target.id;
 
 /* ---------- pictures for sentence cues ---------- */
 let PICS={};const picOf=w=>PICS[w.list+':'+w.i]||PICS[w.nl]||'💡';
-window.__ev=s=>eval(s);
+if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))window.__ev=s=>eval(s);
 (()=>{const pc=document.getElementById('pch');if(pc)pc.innerHTML=profChip()})();
 
 /* ---------- week drill-down ---------- */
@@ -1538,7 +1540,7 @@ const GNAME={match:['Koppelen','Match'],speed:['Snelronde','Speed round'],bal:['
 const HSU={match:[' s',' s'],speed:[' goed',' right'],bal:[' punten',' points'],mem:[' zetten',' moves'],tf:[' goed',' right'],galg:[' woorden',' words']};
 function hsAdd(k,score){if(score==null||isNaN(score))return;const H=hsAll(),L=H[k]||[];L.push({n:profName(),p:PROF.cur,s:score,d:today(),ws:WSET.id});L.sort((a,b)=>HSLOW(k)?a.s-b.s:b.s-a.s);H[k]=L.slice(0,10);try{localStorage.setItem(HSK,JSON.stringify(H))}catch(e){}}
 function hsList(k,n,mark){const L=(hsAll()[k]||[]).slice(0,n||5);const g=k.split('-')[0];if(!L.length)return `<p class="muted" style="margin:4px 0">${T_('Nog geen scores.','No scores yet.')}</p>`;
- return `<ol class="hsl">${L.map((x,i)=>`<li class="${mark&&i===mark.i?'me':''}"><span>${i===0?'🥇':i===1?'🥈':i===2?'🥉':(i+1)+'.'}</span><b>${esc(x.n)}</b><span>${x.s}${esc(T_(HSU[g][0],HSU[g][1]))}</span></li>`).join('')}</ol>`}
+ return `<ol class="hsl">${L.map((x,i)=>`<li class="${mark&&i===mark.i?'me':''}"><span>${i===0?'🥇':i===1?'🥈':i===2?'🥉':(i+1)+'.'}</span><b>${esc(x.n)}</b><span>${Number(x.s)||0}${esc(T_(HSU[g][0],HSU[g][1]))}</span></li>`).join('')}</ol>`}
 const _finish=finish;finish=function(score,lowerBetter){try{if(G)hsAdd(G.k+'-'+GSRC,score)}catch(e){}return _finish(score,lowerBetter)};
 const _renderGame=renderGame;renderGame=function(){_renderGame();const el=document.getElementById('p-spelen');if(!el)return;
  if(!G){el.insertAdjacentHTML('beforeend',`<div class="bk" style="margin-top:26px"><h3 style="font-size:20px;margin-bottom:4px">🏆 ${T_('Ranglijst op deze telefoon','Leaderboard on this phone')}</h3><p class="muted" style="margin:0 0 8px">${T_('Beste scores van iedereen die deze telefoon gebruikt, voor de gekozen woorden.','Best scores of everyone using this phone, for the chosen words.')}</p><div class="hsg">${Object.keys(GNAME).map(g=>`<div class="hsb"><h4>${esc(T_(GNAME[g][0],GNAME[g][1]))}</h4>${hsList(g+'-'+GSRC,3)}</div>`).join('')}</div></div>`)}
@@ -1546,7 +1548,7 @@ const _renderGame=renderGame;renderGame=function(){_renderGame();const el=docume
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a="hsshare"]');if(!b||!G||G.done==null)return;const g=G.k;const txt=`${T_('Ik haalde','I scored')} ${G.done}${T_(HSU[g][0],HSU[g][1])} ${T_('bij','in')} ${T_(GNAME[g][0],GNAME[g][1])} 🇳🇱 ${location.origin+location.pathname}`;navigator.share({text:txt}).catch(()=>{})});
 
 /* ---------- online leaderboard (opt-in, Supabase) ---------- */
-const LB={url:'',key:''};
+const LB={url:'https://xtzehlvcdqofbxajurbs.supabase.co',key:'sb_publishable_0SqQcZ0MOSkCdHcmfZoN_g_BpUKx9nq'};
 const lbOn=()=>!!(LB.url&&LB.key);
 const lbOK=(g,v)=>Number.isFinite(v)&&v>=0&&({match:v>=3&&v<=999,mem:v>=6&&v<=500,speed:v<=150,tf:v<=150,bal:v<=400,galg:v<=300})[g];
 async function lbReq(path,opt){const r=await tm(fetch(LB.url.replace(/\/$/,'')+'/rest/v1/'+path,Object.assign({headers:{apikey:LB.key,Authorization:'Bearer '+LB.key,'Content-Type':'application/json',Prefer:'return=minimal'}},opt||{})));if(!r.ok)throw new Error('lb '+r.status);return r.status===201||r.status===204?null:r.json()}
@@ -1554,12 +1556,15 @@ async function lbPost(){if(!G||G.done==null||G.posted||!lbOn())return;const g=G.
  try{await lbReq('scores',{method:'POST',body:JSON.stringify({name:profName().slice(0,24),game:g,words:GSRC,wset:WSET.id,score:Math.round(G.done)})});G.posted=true;if(m)m.textContent=T_('Staat op de online ranglijst!','On the online leaderboard!');const b=document.querySelector('[data-a=lbpost]');if(b)b.remove()}catch(e){if(m)m.textContent=T_('Lukt nu niet. Ben je online?','Not working right now. Are you online?')}}
 async function lbLoad(){const box=document.getElementById('lbbox');if(!box)return;box.innerHTML=`<p class="muted">${T_('Laden…','Loading…')}</p>`;
  try{const parts=await Promise.all(Object.keys(GNAME).map(async g=>{const asc=g==='match'||g==='mem';const L=await lbReq(`scores?select=name,score,created_at&game=eq.${g}&words=eq.${encodeURIComponent(GSRC)}&wset=eq.${WSET.id}&order=score.${asc?'asc':'desc'},created_at.asc&limit=5`);
-  return `<div class="hsb"><h4>${esc(T_(GNAME[g][0],GNAME[g][1]))}</h4>${L&&L.length?`<ol class="hsl">${L.map((x,i)=>`<li><span>${i===0?'🥇':i===1?'🥈':i===2?'🥉':(i+1)+'.'}</span><b>${esc(x.name)}</b><span>${x.score}${esc(T_(HSU[g][0],HSU[g][1]))}</span></li>`).join('')}</ol>`:`<p class="muted" style="margin:4px 0">${T_('Nog geen scores.','No scores yet.')}</p>`}</div>`}));box.innerHTML=`<div class="hsg">${parts.join('')}</div>`}
+  return `<div class="hsb"><h4>${esc(T_(GNAME[g][0],GNAME[g][1]))}</h4>${L&&L.length?`<ol class="hsl">${L.map((x,i)=>`<li><span>${i===0?'🥇':i===1?'🥈':i===2?'🥉':(i+1)+'.'}</span><b>${esc(x.name)}</b><span>${Number(x.score)||0}${esc(T_(HSU[g][0],HSU[g][1]))}</span></li>`).join('')}</ol>`:`<p class="muted" style="margin:4px 0">${T_('Nog geen scores.','No scores yet.')}</p>`}</div>`}));box.innerHTML=`<div class="hsg">${parts.join('')}</div>`}
  catch(e){box.innerHTML=`<p class="muted">${T_('Kan de online ranglijst nu niet laden.','Cannot load the online leaderboard right now.')}</p>`}}
 const _renderGame2=renderGame;renderGame=function(){_renderGame2();if(!lbOn())return;const el=document.getElementById('p-spelen');if(!el)return;
  if(!G)el.insertAdjacentHTML('beforeend',`<div class="bk" style="margin-top:22px"><h3 style="font-size:20px;margin-bottom:4px">🌍 ${T_('Online ranglijst','Online leaderboard')}</h3><p class="muted" style="margin:0 0 8px">${T_('Scores die mensen zelf hebben gedeeld. Alleen je naam en score worden gedeeld.','Scores people chose to share. Only your name and score are shared.')}</p><div id="lbbox"><button class="btn" data-a="lbload">${T_('Bekijk de online ranglijst','Show the online leaderboard')}</button></div></div>`);
  else if(G.done!=null&&!G.posted){const c=el.querySelector('.gcard');if(c)c.insertAdjacentHTML('beforeend',`<div class="row" style="margin-top:10px"><button class="btn" data-a="lbpost">🌍 ${T_('Zet op de online ranglijst als','Put on the online leaderboard as')} ${esc(profName())}</button></div><p id="lbmsg" aria-live="polite" style="margin:6px 0 0"></p>`)}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;if(b.dataset.a==='lbpost')lbPost();else if(b.dataset.a==='lbload')lbLoad()});
+
+/* prefer sentences with more context (more words = easier to infer) */
+function zPick(z){if(!z.length)return null;const wt=z.map(x=>{const n=(String(x.s).match(/[A-Za-zÀ-ÿ']+/g)||[]).length;return Math.pow(Math.min(Math.max(n,2),14),2)});let r=Math.random()*wt.reduce((a,b)=>a+b,0);for(let i=0;i<z.length;i++){r-=wt[i];if(r<=0)return z[i]}return z[z.length-1]}
 
 /* ---------- English menus ---------- */
 let LANG=(()=>{try{return localStorage.getItem('nl-b1-lang')||'nl'}catch(e){return 'nl'}})();
@@ -1663,7 +1668,7 @@ function introduce(w){const s=st(w),t=today();if(!s.s){s.s=1;s.b=0;s.d=t;const L
 function next(){SES.ans=null;SES.hint=false;if(SES.pos>=SES.q.length){SES.cur=null;SES.done=true;renderPractice();renderTop();return}
  SES.cur=SES.q[SES.pos];const w=SES.cur.w;
  if(SES.cur.intro){SES.cur.kind='intro';introduce(w);if(S.set.speak)say(w.nlD)}
- else{const k=pickKind(w);SES.cur.kind=k;if(k==='mc-nl')SES.cur.opts=options(w,'en');if(k==='mc-en')SES.cur.opts=options(w,'nl');if(k==='zin'||k==='zmc'){const z=sentOf(w);SES.cur.zs=z[Math.random()*z.length|0]}if(k==='zmc')SES.cur.zo=zDistract(w,SES.cur.zs);if(k==='audio'){SES.cur.opts=options(w,'en');setTimeout(()=>say(w.nlD),150)}if(k==='mc-nl'&&S.set.speak)say(w.nlD)}
+ else{const k=pickKind(w);SES.cur.kind=k;if(k==='mc-nl')SES.cur.opts=options(w,'en');if(k==='mc-en')SES.cur.opts=options(w,'nl');if(k==='zin'||k==='zmc'){const z=sentOf(w);SES.cur.zs=zPick(z)}if(k==='zmc')SES.cur.zo=zDistract(w,SES.cur.zs);if(k==='audio'){SES.cur.opts=options(w,'en');setTimeout(()=>say(w.nlD),150)}if(k==='mc-nl'&&S.set.speak)say(w.nlD)}
  renderPractice();const inp=document.getElementById('ans');if(inp)inp.focus()}
 const strip=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ').trim();
 const variants=b=>{b=b.toLowerCase();const v=new Set([b]);if(b.includes('(')){v.add(b.replace(/[()]/g,''));v.add(b.replace(/\([^)]*\)/g,'').trim())}for(const x of [...v])if(x.startsWith('zich '))v.add(x.slice(5));return [...v]};
