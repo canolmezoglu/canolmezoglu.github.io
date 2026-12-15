@@ -1140,13 +1140,18 @@ function syncBox(){const has=!!tok(),last=S.set.synced?new Date(S.set.synced):nu
  <div class="row"><button class="btn" data-a="bcopy">Kopieer back-up</button><button class="btn" data-a="brest">Herstel uit tekst hieronder</button></div><textarea id="bta" aria-label="Back-up tekst" placeholder="Plak hier een back-up om te herstellen"></textarea><p class="muted" id="bmsg" aria-live="polite"></p></div>`}
 
 /* ---------- games ---------- */
-let G=null,GSRC='week',GT=0,DR=null;
+let G=null,GSRC='week',GSRC0=0,GT=0,DR=null;
 const PAL=['#ff6b6b','#ffa94d','#fcc419','#51cf66','#339af0','#845ef7','#f06595','#20c997'];
 const weak=w=>{const s=peek(w);if(!s||!s.s)return 1.5;return 1+3*(s.w||0)/(1+(s.r||0))+(s.b<=1?2:s.b===2?1:0)+(S.mist.some(x=>x.l===w.list&&x.i===w.i&&x.t>=addD(today(),-7))?2:0)};
 function wpick(ws){let t=0;const W=ws.map(w=>{const x=weak(w);t+=x;return x});let r=Math.random()*t;for(let i=0;i<ws.length;i++){r-=W[i];if(r<=0)return ws[i]}return ws[ws.length-1]}
 function wshuffle(ws){return ws.map(w=>({w,k:Math.pow(Math.random(),1/weak(w))})).sort((a,b)=>b.k-a.k).map(x=>x.w)}
-function gPool(src){let ws=src==='hard'?ALL.filter(hard):src==='miss'?missWords():src==='seen'?ALL.filter(seen):src==='all'?ALL.slice():ALL.filter(w=>inWeek(w.list));
- if(ws.length<6)ws=ws.concat(shuffle(ALL.filter(w=>inWeek(w.list)&&!ws.includes(w)))).concat(shuffle(ALL.filter(seen)));return ws}
+const GMIN=4;
+function gPool(src){src=src||GSRC;if(/^L:/.test(src)){const L=BY[src.slice(2)];return L?L.words.slice():[]}
+ return src==='hard'?ALL.filter(hard):src==='miss'?missWords():src==='seen'?ALL.filter(seen):src==='all'?ALL.slice():src==='my'?ALL.filter(w=>w.list==='MY'):ALL.filter(w=>w.list!=='MY'&&inWeek(w.list))}
+function gOptions(w,dir){const lab=x=>strip(dir==='en'?x.enD:x.nlD),P=(G&&G.pool)||[],ok=x=>x!==w&&x.enKey!==w.enKey&&x.base!==w.base&&lab(x)!==lab(w),pick=[];
+ for(const x of [...shuffle(P.filter(x=>ok(x)&&x.pos===w.pos)),...shuffle(P.filter(x=>ok(x)&&x.pos!==w.pos))]){if(pick.length>=3)break;if(!pick.some(p=>lab(p)===lab(x)))pick.push(x)}
+ if(pick.length<3)for(const x of options(w,dir)){if(pick.length>=3)break;if(ok(x)&&!pick.includes(x)&&!pick.some(p=>lab(p)===lab(x)))pick.push(x)}
+ return shuffle([w,...pick])}
 function gameGrade(w,ok){const s=st(w),t=today(),L=S.log[t]||(S.log[t]={n:0,c:0,nw:0});if(!s.s){s.s=1;s.b=0;s.d=t;L.nw++}tick(L);
  if(ok){s.r++;if(!s.d||s.d<=t){s.b=Math.min(5,s.b+1);s.d=addD(t,IV[s.b]);L.up=(L.up||0)+1}}else{s.w++;s.b=s.b>=2?1:0;s.d=t}s.l=t;L.n++;if(ok)L.c++;saveLocal();renderTop()}
 function logMiss(w,k,a){gameGrade(w,false);const t=today();S.mist.push({t,l:w.list,i:w.i,nl:w.nlD,en:w.enD,k,a:String(a||'').slice(0,80),at:new Date().toISOString()});dirty()}
@@ -1171,7 +1176,7 @@ function dropEnd(e){if(!DR)return;const d=DR;DR=null;const o=d.moved?document.el
 document.addEventListener('pointerup',dropEnd);document.addEventListener('pointercancel',e=>{if(DR){DR.el.style.transform='';DR.el.classList.remove('drag');DR=null}});
 function startSpeed(){gStop();G={k:'speed',pool:gPool(GSRC),end:Date.now()+60000,sc:0,miss:0,last:null,cur:null,streak:0};speedNext();
  GT=setInterval(()=>{const left=Math.max(0,Math.ceil((G.end-Date.now())/1000));const e=document.getElementById('gt');if(e)e.textContent=left+' s';if(left<=0)finish(G.sc,false)},250);renderGame()}
-function speedNext(){let w=wpick(G.pool);if(G.cur&&w===G.cur.w)w=wpick(G.pool);const nl=Math.random()<.5;G.cur={w,nl,opts:options(w,nl?'en':'nl')};if(nl&&S.set.speak)say(w.nlD)}
+function speedNext(){let w=wpick(G.pool);if(G.cur&&w===G.cur.w)w=wpick(G.pool);const nl=Math.random()<.5;G.cur={w,nl,opts:gOptions(w,nl?'en':'nl')};if(nl&&S.set.speak)say(w.nlD)}
 function speedPick(i){if(!G||G.k!=='speed'||G.done!=null)return;const c=G.cur,x=c.opts[i];if(x===c.w){G.sc++;G.streak++;G.last={ok:true};gameGrade(c.w,true)}else{G.miss++;G.streak=0;G.last={ok:false,w:c.w};logMiss(c.w,'speed',c.nl?x.enD:x.nlD)}speedNext();renderGame()}
 /* galgje */
 const LET='abcdefghijklmnopqrstuvwxyz'.split('');
@@ -1188,7 +1193,12 @@ document.addEventListener('keydown',e=>{if(G&&G.k==='tf'&&TAB==='spelen'&&G.done
 document.addEventListener('keydown',e=>{if(!G||G.k!=='galg'||TAB!=='spelen'||e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;const k=fold(e.key||'');if(/^[a-z]$/.test(k)){e.preventDefault();galgKey(k)}else if(e.key==='Enter'&&G.cur.over){e.preventDefault();galgOn()}});
 function confetti(){let h='';for(let i=0;i<60;i++)h+=`<i style="left:${Math.random()*100}%;background:${PAL[i%PAL.length]};animation-delay:${(Math.random()*.6).toFixed(2)}s;animation-duration:${(1.6+Math.random()*1.4).toFixed(2)}s;transform:rotate(${Math.random()*360|0}deg)"></i>`;return `<div class="conf" aria-hidden="true">${h}</div>`}
 function renderGame(){const el=document.getElementById('p-spelen');if(!el)return;const B=best();
- const srcSel=`<label class="fld" for="gsrc" style="max-width:360px">Woorden<select id="gsrc">${[['week','Deze week ('+curWeek().topic+')'],['miss','Mijn fouten (laatste 7 dagen)'],['hard','Moeilijke woorden'],['seen','Alle woorden die ik al ken of leer'],['all','Alle woorden']].map(([v,l])=>`<option value="${v}"${v===GSRC?' selected':''}>${esc(l)}</option>`).join('')}</select></label>`;
+ if(!GSRC0){GSRC0=1;const v=S.set.gsrc;if(v&&(!/^L:/.test(v)||BY[v.slice(2)])&&(v!=='my'||S.my.length))GSRC=v}
+ const lsName=L=>(L.label?(L.title&&L.title!==L.label?L.label+' · '+L.title:L.label):lname(L.id)+' · '+L.title).slice(0,70);
+ const gopts=[['week',T_('Deze week','This week')+' ('+curWeek().topic+')'],...(S.my.length?[['my',T_('Mijn woorden (uit Vertalen)','My words (from Translate)')]]:[]),['miss',T_('Mijn fouten (laatste 7 dagen)','My mistakes (last 7 days)')],['hard',T_('Moeilijke woorden','Difficult words')],['seen',T_('Alle woorden die ik al ken of leer','All words I know or am learning')],['all',T_('Alle woorden','All words')]];
+ const gn=gPool(GSRC).length;
+ const srcSel=`<label class="fld" for="gsrc" style="max-width:420px">${T_('Woorden','Words')}<select id="gsrc">${gopts.map(([v,l])=>`<option value="${v}"${v===GSRC?' selected':''}>${esc(l)}</option>`).join('')}<optgroup label="${T_('Eén lijst','One list')}">${LISTS.filter(L=>L.id!=='MY'&&L.words.length).map(L=>`<option value="L:${esc(L.id)}"${'L:'+L.id===GSRC?' selected':''}>${esc(lsName(L))}</option>`).join('')}</optgroup></select></label>
+ <p class="muted" id="gsrcn" style="margin:6px 0 0">${gn>=GMIN?T_(gn+' woorden in deze keuze. Alle spellen gebruiken alleen deze woorden.',gn+' words in this choice. All games use only these words.'):`<b style="color:var(--or,#c2410c)">${T_('Te weinig woorden in deze keuze ('+gn+'). Kies hierboven andere woorden.','Too few words in this choice ('+gn+'). Pick other words above.')}</b>`}</p>`;
  const rec=(k,f)=>B[k+'-'+GSRC]!=null?f(B[k+'-'+GSRC]):'nog geen';
  if(!G){el.innerHTML=`<h2 class="sec">Spelen</h2><p class="muted" style="margin:0 0 14px">Oefenen als spel. Goede en foute antwoorden tellen mee voor je voortgang, net als bij Oefenen.</p>${srcSel}
  <div class="gms"><div class="gm" style="--c:#845ef7"><h3>Koppelen</h3><p class="muted">Sleep een woord op zijn vertaling, of tik ze na elkaar aan. Zo snel mogelijk; een fout kost 1 seconde.</p><p>Record: <b>${rec('match',x=>x+' s')}</b></p><button class="go" data-a="gmatch">Speel Koppelen</button></div>
@@ -1214,7 +1224,7 @@ function renderGame(){const el=document.getElementById('p-spelen');if(!el)return
 /* ballonnen */
 function startBal(){gStop();G={k:'bal',pool:gPool(GSRC),sc:0,miss:0,lives:3,cur:null,last:null};renderGame();balRound()}
 function balRound(){if(!G||G.k!=='bal'||G.done!=null)return;const area=document.getElementById('barea');if(!area)return;
- let w=wpick(G.pool);if(G.cur&&w===G.cur.w)w=wpick(G.pool);const nl=Math.random()<.5;const opts=options(w,nl?'en':'nl');
+ let w=wpick(G.pool);if(G.cur&&w===G.cur.w)w=wpick(G.pool);const nl=Math.random()<.5;const opts=gOptions(w,nl?'en':'nl');
  const H=area.clientHeight,cols=shuffle([...PAL]);const lanes=shuffle([0,1,0,1]);
  G.cur={w,nl,opts,speed:Math.min(160,60+G.sc*5),t:0,b:opts.map((x,i)=>({x:lanes[i]?52+Math.random()*4:2+Math.random()*4,y:H*.55+20+i*62,dead:false})),busy:false};
  document.getElementById('bq').innerHTML=`${esc(nl?w.nlD:w.enD)}${nl?spk(w.nlD):''}`;if(nl&&S.set.speak)say(w.nlD);
@@ -1308,7 +1318,7 @@ function memHTML(bar){return `<div class="card gcard">${bar}<div class="mem">${G
 /* ---------- waar of niet waar ---------- */
 function startTF(){gStop();G={k:'tf',pool:gPool(GSRC),end:Date.now()+60000,sc:0,miss:0,streak:0,last:null,cur:null};tfNext();
  GT=setInterval(()=>{const left=Math.max(0,Math.ceil((G.end-Date.now())/1000));const e=document.getElementById('gt');if(e)e.textContent=left+' s';if(left<=0)finish(G.sc,false)},250);renderGame()}
-function tfNext(){let w=wpick(G.pool);if(G.cur&&w===G.cur.w)w=wpick(G.pool);let shown=w;if(Math.random()<.5){const o=options(w,'en').filter(x=>x!==w&&x.enD!==w.enD);if(o.length)shown=o[0]}G.cur={w,shown,truth:shown===w};if(S.set.speak)say(w.nlD)}
+function tfNext(){let w=wpick(G.pool);if(G.cur&&w===G.cur.w)w=wpick(G.pool);let shown=w;if(Math.random()<.5){const o=gOptions(w,'en').filter(x=>x!==w&&x.enD!==w.enD);if(o.length)shown=o[0]}G.cur={w,shown,truth:shown===w};if(S.set.speak)say(w.nlD)}
 function tfPick(v){if(!G||G.k!=='tf'||G.done!=null)return;const c=G.cur,ok=(v===1)===c.truth;if(ok){G.sc++;G.streak++;G.last={ok:true};gameGrade(c.w,true)}else{G.miss++;G.streak=0;G.last={ok:false,w:c.w};logMiss(c.w,'waar-niet-waar',c.shown.enD)}tfNext();renderGame()}
 function tfHTML(bar){const c=G.cur;return `<div class="card gcard">${bar}<p class="gsub" style="margin:10px 0 0">Score <b>${G.sc}</b>${G.streak>=3?' · 🔥 '+G.streak+' op rij':''}${G.last&&!G.last.ok?` · ${esc(G.last.w.nlD)} = ${esc(G.last.w.enD)}`:''}</p><div class="q">${esc(c.w.nlD)}</div><p class="tfm">betekent</p><div class="q tfe">${esc(c.shown.enD)}</div><div class="tfb"><button class="tfy" data-a="gtfp" data-v="1"><small>1</small>Waar</button><button class="tfn" data-a="gtfp" data-v="0"><small>2</small>Niet waar</button></div><div class="row" style="justify-content:flex-end"><button class="btn" data-a="gquit">Stoppen</button></div></div>`}
 
@@ -1711,6 +1721,12 @@ const _trRow1=trRow;trRow=function(x,idx){let h=_trRow1(x,idx);
 async function trRetry(i){const x=S.tr[i];if(!x)return;try{const t=await translate(x.q);x.r=t.r;x.dir=t.dir;x.dict=t.dict;x.st='ok';autoSave(x);dirty()}catch(e){}renderTr()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a="trretry"]');if(b)trRetry(+b.dataset.v)});
 setInterval(()=>{if(navigator.onLine&&document.visibilityState==='visible'&&S.tr.some(x=>x.st==='wacht'))resolvePending()},30000);
+
+/* ---------- games: only start with enough words from the bar; remember the choice ---------- */
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='gsrc'){S.set.gsrc=e.target.value;saveLocal()}});
+const gGuard=f=>function(){if(gPool(GSRC).length<GMIN){gStop();G=null;renderGame();const m=document.getElementById('gsrcn');if(m)m.scrollIntoView({block:'center'});return}return f.apply(this,arguments)};
+startMatch=gGuard(startMatch);startSpeed=gGuard(startSpeed);startBal=gGuard(startBal);startMem=gGuard(startMem);startTF=gGuard(startTF);startGalg=gGuard(startGalg);
+const _renderGame3=renderGame;renderGame=function(){_renderGame3();if(!G&&gPool(GSRC).length<GMIN)document.querySelectorAll('#p-spelen .gm .go').forEach(b=>{b.disabled=true;b.style.opacity=.5})};
 
 /* ---------- English menus ---------- */
 let LANG=(()=>{try{return localStorage.getItem('nl-b1-lang')||'nl'}catch(e){return 'nl'}})();
