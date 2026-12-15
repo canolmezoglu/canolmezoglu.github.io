@@ -994,7 +994,7 @@ async function ghReq(path,opt){const r=await fetch('https://api.github.com/repos
 async function ghGet(path){const r=await tm(ghReq(path));if(r.status===404){delete GH.sha[path];return null}if(!r.ok)throw new Error('get '+r.status);const j=await r.json();GH.sha[path]=j.sha;return JSON.parse(b64d(j.content))}
 async function ghPut(path,obj,msg){const body=()=>JSON.stringify({message:msg,content:b64e(JSON.stringify(obj)),...(GH.sha[path]?{sha:GH.sha[path]}:{})});
  let r=await tm(ghReq(path,{method:'PUT',body:body()}));
- if(r.status===409||r.status===422){try{await ghGet(path)}catch(e){}r=await tm(ghReq(path,{method:'PUT',body:body()}))}
+ if(r.status===409||r.status===422){try{const R2=await ghGet(path);if(path==='progress.json')mergeState(R2)}catch(e){}r=await tm(ghReq(path,{method:'PUT',body:body()}))}
  if(!r.ok)throw new Error('put '+r.status);const j=await r.json();GH.sha[path]=j.content.sha}
 function mergeState(R){if(!R||!R.srs)return;
  for(const [id,ws] of Object.entries(R.srs)){const L=S.srs[id]||(S.srs[id]={});for(const [i,v] of Object.entries(ws)){const loc=L[i];if(!loc||((v.r||0)+(v.w||0))>((loc.r||0)+(loc.w||0)))L[i]=v}}
@@ -1015,11 +1015,13 @@ async function syncNow(){
   const R=await ghGet('progress.json');mergeState(R);saveLocal();
   const out=JSON.stringify(S);if(out!==GH.last||!R){await ghPut('progress.json',S,'Voortgang '+today());GH.last=out}
   const rep=report();const rs=JSON.stringify(rep);if(rep.answered&&rs!==GH.lastRep){const p='reports/'+rep.date+'.json';if(!(p in GH.sha)){try{await ghGet(p)}catch(e){}}await ghPut(p,rep,'Rapport '+rep.date);GH.lastRep=rs}
-  S.set.synced=new Date().toISOString();saveLocal();setSync('ok');render()}
+  S.set.synced=new Date().toISOString();saveLocal();setSync('ok');renderTop();if(!(TAB==='oefen'&&SES)&&!(TAB==='spelen'&&G))renderPanel()}
  catch(e){setSync(String(e.message).includes('401')||String(e.message).includes('403')?'auth':'err');clearTimeout(GH.timer);GH.timer=setTimeout(syncNow,60000)}
  GH.busy=false;if(GH.again){GH.again=false;syncNow()}}
 function setSync(k){const el=document.getElementById('sync');if(!el)return;el.className='sync '+k;const sb=el.querySelector('.sendb');if(sb){sb.textContent=k==='load'?'Bezig…':'Stuur naar Claude';sb.disabled=k==='load'}el.querySelector('span').textContent={ok:'Gesynchroniseerd met Claude',load:'Synchroniseren…',err:'Sync lukt even niet, probeert later opnieuw',auth:'Sync-sleutel werkt niet, kijk bij Voortgang',off:'Offline · sync volgt later',local:'Opgeslagen op dit apparaat · werkt offline'}[k]}
 function dirty(){saveLocal();clearTimeout(GH.timer);GH.timer=setTimeout(syncNow,8000)}
+setInterval(()=>{if(document.visibilityState==='visible'&&navigator.onLine&&tok())syncNow()},45000);
+window.addEventListener('focus',()=>syncNow());
 window.addEventListener('online',()=>{syncNow();resolvePending()});
 window.addEventListener('offline',()=>setSync(tok()?'off':'local'));
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){if(tok()&&navigator.onLine){clearTimeout(GH.timer);syncNow()}}else{syncNow()}});
