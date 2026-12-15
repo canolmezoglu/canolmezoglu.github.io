@@ -1087,7 +1087,7 @@ function gPool(src){let ws=src==='hard'?ALL.filter(hard):src==='miss'?missWords(
 function logMiss(w,k,a){const t=today();S.mist.push({t,l:w.list,i:w.i,nl:w.nlD,en:w.enD,k,a:String(a||'').slice(0,80),at:new Date().toISOString()});dirty()}
 const best=()=>S.set.best||(S.set.best={});
 function gStop(){clearInterval(GT);GT=0;if(G&&G.raf){cancelAnimationFrame(G.raf);G.raf=0}if(G&&G.to){clearTimeout(G.to);G.to=0}}
-function finish(score,lowerBetter){gStop();const B=best(),k=G.k+'-'+GSRC;G.done=score;G.rec=B[k]==null||(lowerBetter?score<B[k]:score>B[k]);if(G.rec)B[k]=score;dirty();renderGame()}
+function finish(score,lowerBetter){gStop();const B=best(),k=G.k+'-'+GSRC;G.done=score;G.rec=B[k]==null||(lowerBetter?score<B[k]:score>B[k]);if(G.rec)B[k]=score;saveLocal();renderGame();syncNow()}
 function startMatch(){gStop();const seenB=new Set(),ws=[];for(const w of wshuffle(gPool(GSRC))){if(ws.length>=6)break;if(strip(w.nlD)!==strip(w.enD)&&!seenB.has(w.enD)&&!seenB.has(w.nlD)){seenB.add(w.enD);seenB.add(w.nlD);ws.push(w)}}
  const cols=shuffle([...PAL,...PAL]);
  G={k:'match',ws,tiles:shuffle(ws.flatMap((w,i)=>[{i,s:'nl',x:w.nlD},{i,s:'en',x:w.enD}])).map((t,n)=>({...t,c:cols[n%cols.length]})),sel:-1,gone:new Set(),pop:new Set(),bad:-1,t0:Date.now(),pen:0,miss:0};
@@ -1276,7 +1276,7 @@ function fbBox(w){const a=SES.ans;if(!a)return'';
 function renderPractice(){const el=document.getElementById('p-oefen');
  if(!SES){el.innerHTML=builder();return}
  if(!SES.cur&&!SES.done)return;
- if(SES.done){const pct=SES.n?Math.round(SES.ok/SES.n*100):0;el.innerHTML=`<div class="card"><h2 class="sec">Klaar!</h2><p style="font-size:20px">${SES.ok} van ${SES.n} antwoorden goed (${pct}%).</p><p class="muted">Woorden die je fout had komen vandaag of morgen terug. Goed beantwoorde woorden schuiven een bak op.</p><div class="row"><button class="go" data-a="today">Nog een sessie</button><button class="btn" data-a="quit">Terug naar overzicht</button></div></div>`;SES=null;return}
+ if(SES.done){setTimeout(syncNow,50);const pct=SES.n?Math.round(SES.ok/SES.n*100):0;el.innerHTML=`<div class="card"><h2 class="sec">Klaar!</h2><p style="font-size:20px">${SES.ok} van ${SES.n} antwoorden goed (${pct}%).</p><p class="muted">Woorden die je fout had komen vandaag of morgen terug. Goed beantwoorde woorden schuiven een bak op.</p><div class="row"><button class="go" data-a="today">Nog een sessie</button><button class="btn" data-a="quit">Terug naar overzicht</button></div></div>`;SES=null;return}
  const w=SES.cur.w,k=SES.cur.kind,a=SES.ans,prog=`<div class="prog"><i style="width:${Math.round(SES.pos/SES.q.length*100)}%"></i></div>`;let body='';
  if(k==='intro')body=`<p class="ask" style="margin-top:14px">Nieuw woord</p><div class="q">${esc(w.nlD)}${spk(w.nlD)}</div><p style="font-size:22px;margin:4px 0 18px">${esc(w.enD)}</p><p class="muted">Lees het, zeg het hardop, en gebruik het in een zin. Zo meteen krijg je een vraag over dit woord.</p><div class="row"><button class="go" data-a="intro" id="nextb">Verder</button></div>`;
  else if(k==='mc-nl'||k==='mc-en'){const nl=k==='mc-nl';body=`<div class="q">${esc(nl?w.nlD:w.enD)}${nl?spk(w.nlD):''}</div><p class="ask">${nl?'Wat betekent dit?':'Welk Nederlands woord is dit?'}</p><div class="opts">${SES.cur.opts.map((x,i)=>{let c='';if(a){if(x===w)c=' ok';else if(a.pick===i)c=' bad'}return `<button class="opt${c}" data-a="mc" data-v="${i}" ${a?'disabled':''}><small>${i+1}</small>${esc(nl?x.enD:x.nlD)}</button>`}).join('')}</div>`+fbBox(w)}
