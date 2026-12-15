@@ -1084,7 +1084,9 @@ function wpick(ws){let t=0;const W=ws.map(w=>{const x=weak(w);t+=x;return x});le
 function wshuffle(ws){return ws.map(w=>({w,k:Math.pow(Math.random(),1/weak(w))})).sort((a,b)=>b.k-a.k).map(x=>x.w)}
 function gPool(src){let ws=src==='hard'?ALL.filter(hard):src==='miss'?missWords():src==='seen'?ALL.filter(seen):src==='all'?ALL.slice():ALL.filter(w=>inWeek(w.list));
  if(ws.length<6)ws=ws.concat(shuffle(ALL.filter(w=>inWeek(w.list)&&!ws.includes(w)))).concat(shuffle(ALL.filter(seen)));return ws}
-function logMiss(w,k,a){const t=today();S.mist.push({t,l:w.list,i:w.i,nl:w.nlD,en:w.enD,k,a:String(a||'').slice(0,80),at:new Date().toISOString()});dirty()}
+function gameGrade(w,ok){const s=st(w),t=today(),L=S.log[t]||(S.log[t]={n:0,c:0,nw:0});if(!s.s){s.s=1;s.b=0;s.d=t;L.nw++}
+ if(ok){s.r++;if(!s.d||s.d<=t){s.b=Math.min(5,s.b+1);s.d=addD(t,IV[s.b])}}else{s.w++;s.b=s.b>=2?1:0;s.d=t}s.l=t;L.n++;if(ok)L.c++;saveLocal();renderTop()}
+function logMiss(w,k,a){gameGrade(w,false);const t=today();S.mist.push({t,l:w.list,i:w.i,nl:w.nlD,en:w.enD,k,a:String(a||'').slice(0,80),at:new Date().toISOString()});dirty()}
 const best=()=>S.set.best||(S.set.best={});
 function gStop(){clearInterval(GT);GT=0;if(G&&G.raf){cancelAnimationFrame(G.raf);G.raf=0}if(G&&G.to){clearTimeout(G.to);G.to=0}}
 function finish(score,lowerBetter){gStop();const B=best(),k=G.k+'-'+GSRC;G.done=score;G.rec=B[k]==null||(lowerBetter?score<B[k]:score>B[k]);if(G.rec)B[k]=score;saveLocal();renderGame();syncNow()}
@@ -1094,7 +1096,7 @@ function startMatch(){gStop();const seenB=new Set(),ws=[];for(const w of wshuffl
  GT=setInterval(()=>{const e=document.getElementById('gt');if(e)e.textContent=((Date.now()-G.t0)/1000+G.pen).toFixed(1)+' s'},100);renderGame()}
 function matchTap(n){if(!G||G.k!=='match'||G.gone.has(n)||G.done!=null)return;const T=G.tiles;G.pop.clear();
  if(G.sel<0||G.sel===n){G.sel=G.sel===n?-1:n;G.bad=-1;renderGame();return}
- const a=T[G.sel],b=T[n];if(a.i===b.i&&a.s!==b.s){G.gone.add(G.sel);G.gone.add(n);G.pop.add(G.sel);G.pop.add(n);G.sel=-1;G.bad=-1;if(S.set.speak)say(G.ws[a.i].nlD)}
+ const a=T[G.sel],b=T[n];if(a.i===b.i&&a.s!==b.s){G.gone.add(G.sel);G.gone.add(n);G.pop.add(G.sel);G.pop.add(n);gameGrade(G.ws[a.i],true);G.sel=-1;G.bad=-1;if(S.set.speak)say(G.ws[a.i].nlD)}
  else{G.pen+=1;G.miss++;G.bad=n;const w=G.ws[a.s==='nl'?a.i:b.i];logMiss(w,'match',(a.s==='nl'?b:a).x);G.sel=-1}
  if(G.gone.size===T.length){renderGame();setTimeout(()=>finish(+((Date.now()-G.t0)/1000+G.pen).toFixed(1),true),380);return}
  renderGame()}
@@ -1107,7 +1109,7 @@ document.addEventListener('pointerup',dropEnd);document.addEventListener('pointe
 function startSpeed(){gStop();G={k:'speed',pool:gPool(GSRC),end:Date.now()+60000,sc:0,miss:0,last:null,cur:null,streak:0};speedNext();
  GT=setInterval(()=>{const left=Math.max(0,Math.ceil((G.end-Date.now())/1000));const e=document.getElementById('gt');if(e)e.textContent=left+' s';if(left<=0)finish(G.sc,false)},250);renderGame()}
 function speedNext(){let w=wpick(G.pool);if(G.cur&&w===G.cur.w)w=wpick(G.pool);const nl=Math.random()<.5;G.cur={w,nl,opts:options(w,nl?'en':'nl')};if(nl&&S.set.speak)say(w.nlD)}
-function speedPick(i){if(!G||G.k!=='speed'||G.done!=null)return;const c=G.cur,x=c.opts[i];if(x===c.w){G.sc++;G.streak++;G.last={ok:true}}else{G.miss++;G.streak=0;G.last={ok:false,w:c.w};logMiss(c.w,'speed',c.nl?x.enD:x.nlD)}speedNext();renderGame()}
+function speedPick(i){if(!G||G.k!=='speed'||G.done!=null)return;const c=G.cur,x=c.opts[i];if(x===c.w){G.sc++;G.streak++;G.last={ok:true};gameGrade(c.w,true)}else{G.miss++;G.streak=0;G.last={ok:false,w:c.w};logMiss(c.w,'speed',c.nl?x.enD:x.nlD)}speedNext();renderGame()}
 /* galgje */
 const LET='abcdefghijklmnopqrstuvwxyz'.split('');
 const fold=c=>c.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
@@ -1115,7 +1117,7 @@ function startGalg(){gStop();G={k:'galg',pool:wshuffle(gPool(GSRC).filter(w=>/[a
 function galgNext(){const w=G.pool[G.pi++%G.pool.length];G.cur={w,word:w.base.replace(/\([^)]*\)/g,'').replace(/\s+/g,' ').trim(),got:new Set(),bad:new Set(),lives:6,over:null}}
 function galgKey(L){if(!G||G.k!=='galg'||G.done!=null)return;const c=G.cur;if(c.over||c.got.has(L)||c.bad.has(L))return;
  const letters=[...c.word].filter(ch=>/[a-z]/i.test(fold(ch))).map(fold);if(letters.includes(L))c.got.add(L);else{c.bad.add(L);c.lives--}
- if(letters.every(x=>c.got.has(x))){c.over='win';G.sc++;if(S.set.speak)say(c.w.nlD)}
+ if(letters.every(x=>c.got.has(x))){c.over='win';G.sc++;gameGrade(c.w,true);if(S.set.speak)say(c.w.nlD)}
  else if(c.lives<=0){c.over='lose';G.miss++;logMiss(c.w,'galgje',[...c.bad].join(''))}
  renderGame()}
 function galgOn(){if(!G||G.k!=='galg')return;if(G.cur.over==='lose'){finish(G.sc,false)}else{galgNext();renderGame()}}
@@ -1124,13 +1126,13 @@ function confetti(){let h='';for(let i=0;i<60;i++)h+=`<i style="left:${Math.rand
 function renderGame(){const el=document.getElementById('p-spelen');if(!el)return;const B=best();
  const srcSel=`<label class="fld" for="gsrc" style="max-width:360px">Woorden<select id="gsrc">${[['week','Deze week ('+curWeek().topic+')'],['miss','Mijn fouten (laatste 7 dagen)'],['hard','Moeilijke woorden'],['seen','Alle woorden die ik al ken of leer'],['all','Alle woorden']].map(([v,l])=>`<option value="${v}"${v===GSRC?' selected':''}>${esc(l)}</option>`).join('')}</select></label>`;
  const rec=(k,f)=>B[k+'-'+GSRC]!=null?f(B[k+'-'+GSRC]):'nog geen';
- if(!G){el.innerHTML=`<h2 class="sec">Spelen</h2><p class="muted" style="margin:0 0 14px">Oefenen als spel. Je fouten komen meteen terug bij Herhalen en in "Mijn fouten".</p>${srcSel}
+ if(!G){el.innerHTML=`<h2 class="sec">Spelen</h2><p class="muted" style="margin:0 0 14px">Oefenen als spel. Goede en foute antwoorden tellen mee voor je voortgang, net als bij Oefenen.</p>${srcSel}
  <div class="gms"><div class="gm" style="--c:#845ef7"><h3>Koppelen</h3><p class="muted">Sleep een woord op zijn vertaling, of tik ze na elkaar aan. Zo snel mogelijk; een fout kost 1 seconde.</p><p>Record: <b>${rec('match',x=>x+' s')}</b></p><button class="go" data-a="gmatch">Speel Koppelen</button></div>
  <div class="gm" style="--c:#ff6b6b"><h3>Snelronde</h3><p class="muted">60 seconden. Kies zo vaak mogelijk de goede vertaling, Nederlands en Engels door elkaar.</p><p>Record: <b>${rec('speed',x=>x+' goed')}</b></p><button class="go" data-a="gspeed">Speel Snelronde</button></div>
  <div class="gm" style="--c:#fcc419"><h3>Ballonnen</h3><p class="muted">Antwoorden zweven omhoog als ballonnen. Tik de goede aan voordat hij wegvliegt. Goed +1, fout −1, gemist kost een leven.</p><p>Record: <b>${rec('bal',x=>x+' punten')}</b></p><button class="go" data-a="gbal">Speel Ballonnen</button></div>
  <div class="gm" style="--c:#20c997"><h3>Galgje</h3><p class="muted">Raad het Nederlandse woord letter voor letter. Je ziet de Engelse betekenis en hebt 6 levens per woord.</p><p>Record: <b>${rec('galg',x=>x+' woorden op rij')}</b></p><button class="go" data-a="ggalg">Speel Galgje</button></div></div>`;return}
  const name={match:'Koppelen',speed:'Snelronde',galg:'Galgje',bal:'Ballonnen'}[G.k];
- if(G.done!=null){el.innerHTML=`<div class="card gcard">${G.rec?confetti():''}<h2 class="sec">${G.rec?'Nieuw record!':'Klaar!'}</h2><p style="font-size:22px">${G.k==='match'?'Tijd: <b>'+G.done+' s</b>':G.k==='speed'?'<b>'+G.done+'</b> goed':G.k==='bal'?'<b>'+G.done+'</b> punten':'<b>'+G.done+'</b> woorden geraden'}${G.miss?' · '+G.miss+' fout':''}</p>${G.k==='galg'&&G.cur?`<p>Het laatste woord was <b>${esc(G.cur.w.nlD)}</b> (${esc(G.cur.w.enD)}).</p>`:''}<p class="gsub">Woorden die je fout had komen terug bij Herhalen.</p><div class="row"><button class="go" data-a="${{match:'gmatch',speed:'gspeed',galg:'ggalg',bal:'gbal'}[G.k]}">Nog een keer</button><button class="btn" data-a="gquit">Terug</button></div></div>`;return}
+ if(G.done!=null){el.innerHTML=`<div class="card gcard">${G.rec?confetti():''}<h2 class="sec">${G.rec?'Nieuw record!':'Klaar!'}</h2><p style="font-size:22px">${G.k==='match'?'Tijd: <b>'+G.done+' s</b>':G.k==='speed'?'<b>'+G.done+'</b> goed':G.k==='bal'?'<b>'+G.done+'</b> punten':'<b>'+G.done+'</b> woorden geraden'}${G.miss?' · '+G.miss+' fout':''}</p>${G.k==='galg'&&G.cur?`<p>Het laatste woord was <b>${esc(G.cur.w.nlD)}</b> (${esc(G.cur.w.enD)}).</p>`:''}<p class="gsub">Je antwoorden tellen mee voor je voortgang. Foute woorden komen terug bij Herhalen.</p><div class="row"><button class="go" data-a="${{match:'gmatch',speed:'gspeed',galg:'ggalg',bal:'gbal'}[G.k]}">Nog een keer</button><button class="btn" data-a="gquit">Terug</button></div></div>`;return}
  const bar=`<div class="gbar"><span>${name}</span><span id="gt">${G.k==='match'?((Date.now()-G.t0)/1000+G.pen).toFixed(1)+' s':G.k==='speed'?Math.max(0,Math.ceil((G.end-Date.now())/1000))+' s':'Score '+G.sc}</span></div>`;
  if(G.k==='bal'){el.innerHTML=`<div class="card gcard"><div class="gbar"><span>Ballonnen</span><span id="bhud"></span></div><div class="q" id="bq" style="color:#fff"></div><div class="barea" id="barea"></div><div class="row" style="justify-content:flex-end"><button class="btn" data-a="gquit">Stoppen</button></div></div>`;return}
  if(G.k==='match')el.innerHTML=`<div class="card gcard">${bar}<div class="mt">${G.tiles.map((t,n)=>`<div role="button" tabindex="0" class="tile ${t.s}${G.gone.has(n)?(G.pop.has(n)?' pop':' gone'):''}${G.sel===n?' sel':''}${G.bad===n?' bad':''}" data-n="${n}" style="--c:${t.c}" lang="${t.s}">${esc(t.x)}</div>`).join('')}</div><p class="gsub">Sleep een woord op zijn vertaling of tik ze na elkaar aan.</p><div class="row" style="justify-content:flex-end"><button class="btn" data-a="gquit">Stoppen</button></div></div>`;
@@ -1155,12 +1157,12 @@ function balRound(){if(!G||G.k!=='bal'||G.done!=null)return;const area=document.
   G.raf=requestAnimationFrame(step)};G.raf=requestAnimationFrame(step);balHud()}
 function balHud(){const h=document.getElementById('bhud');if(!h)return;h.innerHTML=`Score <b>${G.sc}</b> · ${'<i class="hh"></i>'.repeat(Math.max(0,G.lives))}${G.last?` <span class="gsub">was: ${esc(G.last.w.nlD)} = ${esc(G.last.w.enD)}</span>`:''}`}
 function balPop(i){if(!G||G.k!=='bal'||!G.cur||G.cur.busy)return;const c=G.cur,el=document.getElementById('barea').children[i];if(c.b[i].dead)return;
- if(c.opts[i]===c.w){c.busy=true;G.sc++;G.last=null;c.b[i].dead=true;el.classList.add('popb');balHud();cancelAnimationFrame(G.raf);G.to=setTimeout(balRound,350)}
+ if(c.opts[i]===c.w){c.busy=true;G.sc++;gameGrade(c.w,true);G.last=null;c.b[i].dead=true;el.classList.add('popb');balHud();cancelAnimationFrame(G.raf);G.to=setTimeout(balRound,350)}
  else{G.sc=Math.max(0,G.sc-1);G.miss++;c.b[i].dead=true;el.classList.add('wrongb');el.disabled=true;logMiss(c.w,'ballon',c.nl?c.opts[i].enD:c.opts[i].nlD);balHud()}}
 
 /* ---------- week learned ---------- */
 function weekStats(wk){const ws=[...wk.lists,...(wk.early||[])].flatMap(id=>BY[id]?BY[id].words:[]);let seenN=0,lrn=0,kn=0;ws.forEach(w=>{const s=peek(w);if(s&&s.s){seenN++;if(s.b>=3)lrn++;if(s.b>=4)kn++}});return {n:ws.length,seen:seenN,lrn,kn,pct:ws.length?Math.round(lrn/ws.length*100):0}}
-function weekBadge(wk){const s=weekStats(wk),d=(S.set.wdone||{})[wk.n];if(d)return `<span class="wbadge done">Geleerd ✓ ${fmt(d)}</span>`;return `<span class="wbadge"><span class="wbar"><i style="width:${s.pct}%"></i></span>${s.pct}% geleerd</span>`}
+function weekBadge(wk){const s=weekStats(wk),d=(S.set.wdone||{})[wk.n];if(d)return `<span class="wbadge done">Geleerd ✓ ${fmt(d)}</span>`;const sp=s.n?Math.round(s.seen/s.n*100):0;return `<span class="wbadge"><span class="wbar"><i style="width:${sp}%;background:#74c0fc"></i></span>${sp}% gezien · ${s.pct}% geleerd</span>`}
 function checkWeeks(){const D=S.set.wdone||(S.set.wdone={});let fresh=null;for(const wk of WEEKS){const s=weekStats(wk);if(s.n&&s.lrn===s.n&&!D[wk.n]){D[wk.n]=today();fresh=wk}}if(fresh){dirty();celebrate(fresh)}}
 function celebrate(wk){const s=weekStats(wk);const d=document.createElement('div');d.className='celeb';d.innerHTML=`<div class="celebc">${confetti()}<h2>Week ${wk.n} geleerd!</h2><p>${esc(wk.topic)}</p><p>Alle ${s.n} woorden staan in bak 3 of hoger. ${s.kn} ken je al echt goed (bak 4–5). Blijf herhalen, dan blijven ze hangen.</p><button class="go">Top!</button></div>`;d.addEventListener('click',e=>{if(e.target.closest('button')||e.target===d)d.remove()});document.body.appendChild(d)}
 function weekPanel(){const cw=curWeek();return `<h3 style="font-size:20px;margin:8px 0 10px">Per week</h3><div class="wkp">${WEEKS.map(wk=>{const s=weekStats(wk),d=(S.set.wdone||{})[wk.n],p=x=>s.n?Math.round(x/s.n*100):0;
@@ -1202,7 +1204,7 @@ function renderTop(){
  const fin=rem?`Thema ${BY[focus[0]].th} helemaal gezien rond ${fmt(addD(today(),Math.max(0,days-(newLeft()?1:0))))} bij ${S.set.quota} nieuwe woorden per dag.`:`Alle woorden van week ${cw.n} heb je gezien. Herhalen blijft belangrijk.`;
  document.getElementById('today').innerHTML=`<h2>Vandaag · week ${cw.n}</h2>
   <div class="nums"><div><b>${nw.length}</b><span>nieuw deze week</span></div><div><b>${rN}</b><span>te herhalen${RP.miss.length?' ('+RP.miss.length+' recente fouten)':''}</span></div></div>
-  <div class="wprog"><span>Week ${cw.n} geleerd</span>${weekBadge(cw)}<span class="muted">${weekStats(cw).lrn} van ${weekStats(cw).n} woorden</span></div><p class="from">${nw.length?'Nieuw uit: '+esc(src.join('; ')):'Je dagdoel voor nieuwe woorden is gehaald.'} ${esc(fin)}</p>
+  <div class="wprog"><span>Week ${cw.n}</span>${weekBadge(cw)}<span class="muted">${weekStats(cw).seen} gezien, ${weekStats(cw).lrn} geleerd van ${weekStats(cw).n}</span></div><p class="from">${nw.length?'Nieuw uit: '+esc(src.join('; ')):'Je dagdoel voor nieuwe woorden is gehaald.'} ${esc(fin)}</p>
   <div class="modes"><button class="go" data-a="study">${sN?'Leren · week '+cw.n+' ('+sN+')':'Leren · week '+cw.n+' (extra)'}</button><button class="go alt" data-a="review" ${rN||ALL.some(hard)?'':'disabled'}>${rN?'Herhalen ('+Math.min(rN,100)+')':'Herhalen · moeilijke woorden'}</button></div><p class="from" style="font-size:14px">Leren: nieuwe woorden en herhaling van deze week. Herhalen: alles wat vandaag terug moet komen, uit alle weken, plus je fouten van de laatste 7 dagen.</p>
   <label class="quota" for="quota">Nieuwe woorden per dag <select id="quota">${[10,15,20,25,30,40].map(q=>`<option${q===S.set.quota?' selected':''}>${q}</option>`).join('')}</select>
    <span><input type="checkbox" id="autos" ${S.set.speak?'checked':''}> uitspreken</span></label>`}
