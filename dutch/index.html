@@ -1782,6 +1782,22 @@ const gGuard=f=>function(){if(gPool(GSRC).length<GMIN){gStop();G=null;renderGame
 startMatch=gGuard(startMatch);startSpeed=gGuard(startSpeed);startBal=gGuard(startBal);startMem=gGuard(startMem);startTF=gGuard(startTF);startGalg=gGuard(startGalg);
 const _renderGame3=renderGame;renderGame=function(){_renderGame3();if(!G&&gPool(GSRC).length<GMIN)document.querySelectorAll('#p-spelen .gm .go').forEach(b=>{b.disabled=true;b.style.opacity=.5})};
 
+/* ---------- speech from the last question never carries over into the next one (Can, 16 Dec) ---------- */
+const _next0=next;next=function(){try{if(SS)SS.cancel()}catch(e){}return _next0.apply(this,arguments)};
+/* NL-ONLY START */
+/* ---------- verb forms of irregular verbs in the present tense: blijkt → blijken, heeft → hebben (Can, 16 Dec) ---------- */
+const OTX={heeft:'hebben',hebt:'hebben',heb:'hebben',is:'zijn',ben:'zijn',bent:'zijn',gaat:'gaan',ga:'gaan',doet:'doen',doe:'doen',staat:'staan',sta:'staan',slaat:'slaan',zie:'zien',ziet:'zien',kan:'kunnen',kunt:'kunnen',wil:'willen',wilt:'willen',zal:'zullen',zult:'zullen',mag:'mogen',moet:'moeten',weet:'weten',komt:'komen',kom:'komen'};
+let IRROT=null;
+function irrOt(){if(IRROT)return IRROT;IRROT=new Map();for(const inf of Object.keys(IRR)){try{const f=weakOrIrr(inf);if(f&&f.ot&&!/\s/.test(f.ot)&&!IRROT.has(f.ot))IRROT.set(f.ot,inf);const st=stemOf(inf);if(st&&!IRROT.has(st)&&st!==inf)IRROT.set(st,inf)}catch(e){}}return IRROT}
+const _verbInfo0=verbInfo;verbInfo=function(q){const r=_verbInfo0(q)||[];const t=String(q).trim().toLowerCase();
+ const inf=OTX[t]||irrOt().get(t);if(inf&&inf!==t&&!r.some(h=>h[0]===inf))r.unshift([inf,'ot']);
+ if(!inf&&!r.length){for(const pre of SEP){if(t.startsWith(pre)&&t.length>pre.length+2){const i2=OTX[t.slice(pre.length)]||irrOt().get(t.slice(pre.length));if(i2){r.unshift([pre+i2,'ot']);break}}}}
+ return r.slice(0,2)};
+const _dictLook0=dictLook;dictLook=async function(q){const d=await _dictLook0(q);if(d)return d;const t=String(q).trim().toLowerCase();if(/\s/.test(t))return null;
+ const h=verbInfo(t);if(!h||!h.length)return null;const D=await loadDict();const e=D&&D.nl[h[0][0]];if(!e)return null;const ens=e.split('|').pop().split('; ');
+ return {r:ens.slice(0,3).join('; '),dir:'nl-en',dict:[],base:h[0][0]}};
+/* NL-ONLY END */
+
 /* ---------- English menus ---------- */
 let LANG=(()=>{try{return localStorage.getItem('nl-b1-lang')||'nl'}catch(e){return 'nl'}})();
 function setLang(l){try{localStorage.setItem('nl-b1-lang',l)}catch(e){}location.reload()}
