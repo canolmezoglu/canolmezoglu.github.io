@@ -88,6 +88,7 @@ button{cursor:pointer}
     <div><h1>Dutch B1 woorden</h1><p id="sub" data-a="gsets" style="cursor:pointer">Link+ A2–B1 · Thema 9–15 · 28 woordenlijsten, 698 woorden</p></div>
     <div class="sync" id="sync"><i></i><span>Laden…</span><button class="sendb" data-a="sync">Stuur naar Claude</button></div>
   </div>
+  <div id="lvl"></div>
   <div class="grid">
     <div>
       <div class="box" id="box"></div>
@@ -126,7 +127,7 @@ h2.sec{font-size:clamp(24px,3vw,32px);margin-bottom:6px}
 
 <style>
 .card{max-width:760px;margin:0 auto;background:var(--tile);border-radius:16px;padding:clamp(20px,4vw,36px)}
-.prog{height:6px;background:var(--line);border-radius:3px;margin-bottom:18px;overflow:hidden}.prog i{display:block;height:100%;background:var(--or);transition:width .3s}
+.prog{height:12px;background:var(--line);border-radius:8px;margin-bottom:18px;overflow:hidden}.prog i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#ff7a00,#ffc02e);transition:width .3s}
 .ctx{font-size:14px;color:var(--mut);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .q{font:800 clamp(30px,5vw,46px)/1.1 Archivo,sans-serif;letter-spacing:-.02em;margin:18px 0 6px;overflow-wrap:anywhere}
 .ask{color:var(--mut);margin:0 0 18px}
@@ -214,7 +215,12 @@ th{font-size:14px;color:var(--mut);font-weight:600}
 .dn{font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:600px){.dr{grid-template-columns:5.6em minmax(0,1fr);}.dn{grid-column:2;margin-top:-2px;font-size:13px}}
 .profs{display:grid;gap:8px;margin-top:10px}.prof{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--tile);padding:10px 14px;border-radius:10px}.prof b{margin-right:auto}.prof.on{outline:2px solid var(--blue)}
-.rpl{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.rpl .btn{display:inline-flex;align-items:center;gap:8px;margin:0}.rpl svg{width:20px;height:20px}.fnote{margin:6px 0 0}.cheer{margin:4px 0 8px;font-weight:600}.cheer.soft{font-weight:400}.crun{display:inline-block;margin:0 0 8px;padding:3px 12px;border-radius:99px;background:#ffe3c2;color:#6b3200;font-weight:700;font-size:15px}.crun.big{background:#ff7a00;color:#1b1000;animation:cpop .5s ease-out}.cheer.win{animation:cpop .4s ease-out}@keyframes cpop{0%{transform:scale(.8)}60%{transform:scale(1.06)}100%{transform:scale(1)}}.cue{font-size:18px;margin:6px 0 4px}.hintw{font:700 22px/1.2 inherit;align-self:center}
+.rpl{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.rpl .btn{display:inline-flex;align-items:center;gap:8px;margin:0}.rpl svg{width:20px;height:20px}.fnote{margin:6px 0 0}.cheer{margin:4px 0 8px;font-weight:600}.cheer.soft{font-weight:400}.crun{display:inline-block;margin:0 0 8px;padding:3px 12px;border-radius:99px;background:#ffe3c2;color:#6b3200;font-weight:700;font-size:15px}.crun.big{background:#ff7a00;color:#1b1000;animation:cpop .5s ease-out}.cheer.win{animation:cpop .4s ease-out}@keyframes cpop{0%{transform:scale(.8)}60%{transform:scale(1.06)}100%{transform:scale(1)}}.lvl{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 20px;padding:10px 12px;border:0;border-radius:16px;background:rgba(255,255,255,.12);color:#fff;text-align:left}.trhome .lvl{margin:16px 0 0}.lvb{flex:none;display:grid;place-items:center;width:46px;height:50px;background:linear-gradient(160deg,#ffe27a,#ff9d1e);color:#3a1d00;clip-path:polygon(50% 0,100% 18%,100% 68%,50% 100%,0 68%,0 18%);font:800 21px/1 Archivo,sans-serif}.lvb.big{width:76px;height:84px;font-size:34px}.lvm{flex:1;display:flex;flex-direction:column;gap:4px}.lvt{font:800 16px/1.1 Archivo,sans-serif}.lvs{font-size:13px;opacity:.85}.lvp{display:block;height:10px;border-radius:8px;background:rgba(127,140,175,.35);overflow:hidden}.lvp i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#ffc02e,#ffe27a);transition:width .6s}.lvc{flex:none;text-align:center;line-height:1.1}.lvc b{display:block;font-size:17px;white-space:nowrap}.lvc small{font-size:12px;opacity:.85}.lvc.off b{filter:grayscale(1);opacity:.75}.ring{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;width:56px;height:56px;border-radius:50%;line-height:1.05;background:radial-gradient(circle,var(--band) 0 61%,transparent 62%),conic-gradient(#5fe08a calc(var(--p)*1%),rgba(255,255,255,.25) 0)}.ring b{font-size:15px}.ring small{font-size:11px;opacity:.85}
+.crow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 8px}.crow .crun{margin:0}.xpp{padding:3px 12px;border-radius:99px;background:#1d7a3e;color:#fff;font-weight:700;font-size:15px;animation:cpop .4s ease-out}
+.gtoast{position:fixed;z-index:60;left:50%;top:calc(env(safe-area-inset-top) + 14px);transform:translateX(-50%);max-width:92vw;padding:12px 20px;border-radius:99px;background:linear-gradient(90deg,#ffc02e,#ffe27a);color:#3a1d00;font-size:17px;box-shadow:0 8px 24px rgba(0,0,0,.3);pointer-events:none;white-space:nowrap;animation:gdrop .45s ease-out}@keyframes gdrop{from{transform:translate(-50%,-80px)}}
+.endg{position:relative;overflow:hidden;text-align:center;padding:14px;margin:0 0 16px;border-radius:16px;background:linear-gradient(160deg,#2b1a6b,#1d3f8f 55%,#0d7a6b);color:#fff}.stars i{display:inline-block;font:normal 52px/1 sans-serif;color:rgba(255,255,255,.22);margin:0 4px}.stars i.on{color:#ffd43b;animation:cpop .5s ease-out backwards}.endx{font:800 30px/1.2 Archivo,sans-serif;margin:4px 0 8px}.endl{display:flex;align-items:center;gap:10px;font-weight:600;white-space:nowrap}.endl .lvp{flex:1}
+.gpan{margin:0 0 28px;padding:18px;border-radius:18px;background:var(--tile)}.gpl{display:flex;align-items:center;gap:16px}.gpl>div{flex:1}.gpl h3{font-size:24px;margin-bottom:8px}.gpl p{margin:6px 0 0}.gph{font-size:14px;color:var(--mut);margin:12px 0}.gpq select{min-height:40px;margin-left:8px;padding:4px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}.gpt{font-size:20px;margin:20px 0 10px}.bdg{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.2em,1fr));gap:10px}.bd{display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;padding:12px 10px;border-radius:14px;background:var(--bg);border:2px solid var(--line)}.bd .lvp{width:100%;height:8px}.bd small{font-size:13px;color:var(--mut);line-height:1.25}.bd .bdt{font-weight:700}.bde{font-size:32px;line-height:1.1}.bd.t0 .bde{filter:grayscale(1);opacity:.45}.bd.t1{border-color:#c98246}.bd.t2{border-color:#9aa7b8}.bd.t3{border-color:#e9b10c}
+.cue{font-size:18px;margin:6px 0 4px}.hintw{font:700 22px/1.2 inherit;align-self:center}
 .mem{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
 @media(max-width:520px){.mem{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .mcard{position:relative;min-height:88px;border:0;border-radius:14px;cursor:pointer;font:700 14px/1.2 inherit;color:#fff;background:linear-gradient(135deg,#7048e8,#ae3ec9);box-shadow:0 4px 0 rgba(0,0,0,.18);transition:transform .25s;padding:6px}
@@ -1475,9 +1481,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
 setTimeout(()=>{notok();if(FRESH)introScreen();else if(GOSYNC){tab('account');setTimeout(()=>{const x=document.getElementById('tokin')||document.querySelector('#p-account .bk:last-child');if(x)x.scrollIntoView({block:'center'})},60)}},0);
 /* ---------- practice: "I was right", blurred answer, typing NL → EN ---------- */
 let SNAP=null;
-const _grade=grade;grade=function(w,ok){const t=today();SNAP={w,s:JSON.stringify(st(w)),L:JSON.stringify(S.log[t]||null),t,mist:S.mist.length,last:S.mist[S.mist.length-1],run:SES.run||0,won:new Map(SES.won||[]),q:SES.q.slice(),n:SES.n,ok:SES.ok,xp:S.xp};return _grade(w,ok)};
+const _grade0=grade,_grade=(w,ok)=>{if(!SES.bt0)SES.bt0=badges().map(b=>b.t);const a=xpAll(),g=xpDay();_grade0(w,ok);const x=xpAll()-a;SES.gain=(SES.gain||0)+x;if(SES.ans)SES.ans.xp=x;xpNote(a,g)};
+const _gameGrade=gameGrade;gameGrade=function(w,ok){const a=xpAll(),g=xpDay();_gameGrade(w,ok);xpNote(a,g)};
+grade=function(w,ok){const t=today();SNAP={w,s:JSON.stringify(st(w)),L:JSON.stringify(S.log[t]||null),t,mist:S.mist.length,last:S.mist[S.mist.length-1],run:SES.run||0,gain:SES.gain||0,won:new Map(SES.won||[]),q:SES.q.slice(),n:SES.n,ok:SES.ok,xp:S.xp};return _grade(w,ok)};
 function iWasRight(){if(!SES||!SES.ans||SES.ans.ok||!SNAP||SNAP.w!==SES.cur.w)return;const w=SNAP.w,s=JSON.parse(SNAP.s),L=JSON.parse(SNAP.L);Object.keys(st(w)).forEach(k=>delete st(w)[k]);Object.assign(st(w),s);if(L)S.log[SNAP.t]=L;else delete S.log[SNAP.t];
- const i=S.mist.lastIndexOf(S.mist.filter(x=>x.l===w.list&&x.i===w.i).pop());if(i>=0)S.mist.splice(i,1);SES.q=SNAP.q;SES.run=SNAP.run;SES.won=SNAP.won;SES.n=SNAP.n;SES.ok=SNAP.ok;SNAP=null;
+ const i=S.mist.lastIndexOf(S.mist.filter(x=>x.l===w.list&&x.i===w.i).pop());if(i>=0)S.mist.splice(i,1);SES.q=SNAP.q;SES.run=SNAP.run;SES.gain=SNAP.gain;SES.won=SNAP.won;SES.n=SNAP.n;SES.ok=SNAP.ok;SNAP=null;
  SES.ans.ok=true;SES.ans.fix=false;SES.ans.pending=false;SES.ans.msg=T_('Goed gerekend.','Counted as correct.');_grade(w,true);renderPractice();renderTop()}
 const _rprac=renderPractice;renderPractice=function(){_rprac();const a=SES&&SES.ans;if(a&&a.fix&&!a.blt){a.blt=1;setTimeout(()=>document.querySelectorAll('#p-oefen .pk').forEach(x=>x.classList.add('bl')),2200)}else if(a&&a.fix&&a.blt)document.querySelectorAll('#p-oefen .pk').forEach(x=>x.classList.add('bl'))};
 function enNorm(x){return String(x).toLowerCase().replace(/\(.*?\)/g,' ').replace(/[^a-z0-9' -]/g,' ').replace(/\s+/g,' ').trim().replace(/^(to|the|a|an) /,'').trim()}
@@ -1844,13 +1852,35 @@ function cheer(w,ok,s,b0){const k0=kBefore(w,s,ok);s.k=ok?k0+1:0;const run0=SES.
  else if(n>=2&&(k===2||k===3||k===5)){e='💪';m=T_(`Je krijgt het door: dit woord ${k} keer achter elkaar goed.`,`You're getting it: this word right ${k} times in a row.`)}
  const B=best(),old=B.run||0;if(SES.run>old){if(old>=5&&!SES.rec){SES.rec=true;if(!m){e='⭐';m=T_(`Nieuw record: ${SES.run} op rij goed!`,`New record: ${SES.run} right in a row!`)}}B.run=SES.run}
  SES.top=Math.max(SES.top||0,SES.run);SES.cheer=m?{t:'win',m,e}:null}
-function cheerHTML(){if(!SES||!SES.ans||SES.ans.pending)return '';const c=SES.cheer,r=SES.ans.ok?SES.run||0:0,big=r>=5&&r%5===0;
- const run=r>=3?`<div><span class="crun${big?' big':''}">🔥 ${T_(`${r} op rij goed`,`${r} right in a row`)}${big?"!":""}</span></div>`:'';return (c?`<p class="cheer ${c.t}">${c.e?c.e+' ':''}${esc(c.m)}</p>`:'')+run}
+function cheerHTML(){if(!SES||!SES.ans||SES.ans.pending)return '';const c=SES.cheer,r=SES.ans.ok?SES.run||0:0,big=r>=5&&r%5===0,xp=SES.ans.ok&&SES.ans.xp?`<span class="xpp">+${SES.ans.xp} XP</span>`:'';
+ const run=r>=3||xp?`<div class="crow">${xp}${r<3?'':`<span class="crun${big?' big':''}">🔥 ${T_(`${r} op rij goed`,`${r} right in a row`)}${big?"!":""}</span>`}</div>`:'';return (c?`<p class="cheer ${c.t}">${c.e?c.e+' ':''}${esc(c.m)}</p>`:'')+run}
 function dayStreak(){const t=today();let n=0;for(let i=0;i<400;i++){const L=S.log[addD(t,-i)];if(L&&L.n)n++;else if(i>0)break}return n}
-function cheerEnd(){const w=[...(SES.won||new Map()).values()],d=dayStreak(),o=[];
+function cheerEnd(){const w=[...(SES.won||new Map()).values()],d=dayStreak(),o=[xpEnd()];
  if(w.length)o.push(`<p class="cheer win">🎉 ${w.length===1?T_('Dit woord ging eerst fout en nu goed:','This word went wrong before and right now:'):T_(`Deze ${w.length} woorden gingen eerst fout en nu goed:`,`These ${w.length} words went wrong before and right now:`)} <b>${w.slice(0,12).map(esc).join(', ')}${w.length>12?' …':''}</b></p>`);
  if((SES.top||0)>=3)o.push(`<p class="cheer">🔥 ${T_(`Langste reeks: ${SES.top} op rij goed`,`Longest streak: ${SES.top} right in a row`)}${SES.rec?' · ⭐ '+T_('nieuw record!','new record!'):''}</p>`);
  if(d>=2)o.push(`<p class="cheer">📅 ${T_(`${d} dagen op rij geoefend. Houd vol!`,`${d} days of practice in a row. Keep going!`)}</p>`);return o.join('')}
+/* ---------- points, levels, daily goal and badges (Can, 23 Dec) ----------
+   everything is counted from the practice log and word progress, so it needs no syncing of its own and old practice counts too */
+const xpOf=L=>L?(L.c||0)*10+(L.up||0)*5:0,xpDay=()=>xpOf(S.log[today()]),xpAll=()=>Object.values(S.log).reduce((a,L)=>a+xpOf(L),0);
+const xpFor=l=>50*l*(l-1),lvlOf=x=>{let l=1;while(xpFor(l+1)<=x)l++;return l};
+const xpGoal=()=>+S.set.xpg||300;
+const LVN=[[1,'Starter','Beginner'],[4,'Ontdekker','Explorer'],[8,'Woordjager','Word hunter'],[12,'Prater','Talker'],[16,'Taalheld','Language hero'],[22,'Kenner','Expert'],[30,'Meester','Master']];
+const lvName=l=>{const x=LVN.filter(a=>a[0]<=l).pop();return T_(x[1],x[2])};
+const num=n=>String(n).replace(/\B(?=(\d{3})+$)/g,' ');
+function lvlBar(){const x=xpAll(),l=lvlOf(x),a=xpFor(l),b=xpFor(l+1);return {x,l,p:Math.round((x-a)/(b-a)*100),left:b-x}}
+function renderLvl(){let el=document.getElementById('lvl');if(!el)return;const v=lvlBar(),g=xpDay(),G=xpGoal(),d=dayStreak(),live=!!xpDay()||!!(S.log[today()]||{}).n;
+ el.innerHTML=`<button type="button" class="lvl" data-a="lvlgo" aria-label="${esc(T_('Bekijk je niveau en badges','See your level and badges'))}"><span class="lvb"><b>${v.l}</b></span><span class="lvm"><span class="lvt">${esc(lvName(v.l))}</span><span class="lvp"><i style="width:${v.p}%"></i></span><span class="lvs">${T_(`nog ${v.left} XP tot niveau ${v.l+1}`,`${v.left} XP to level ${v.l+1}`)}</span></span><span class="lvc${live?'':' off'}"><b>🔥 ${d}</b><small>${d===1?T_('dag','day'):T_('dagen','days')}</small></span><span class="ring" style="--p:${Math.min(100,Math.round(g/G*100))}"><b>${g>=G?'✓':g}</b><small>${g>=G?g:'/'+G}</small></span></button>`}
+const _renderTop1=renderTop;renderTop=function(){_renderTop1();renderLvl()};
+function gToast(h){document.querySelectorAll('.gtoast').forEach(x=>x.remove());const d=document.createElement('div');d.className='gtoast';d.setAttribute('role','status');d.innerHTML=h;document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}
+function xpNote(a,g){const l=lvlOf(xpAll()),G=xpGoal();if(l>lvlOf(a))gToast(`<b>⬆️ ${T_(`Niveau ${l}!`,`Level ${l}!`)}</b> ${esc(lvName(l))}`);else if(g<G&&xpDay()>=G)gToast(`<b>🎯 ${T_('Dagdoel gehaald!','Daily goal reached!')}</b> ${G} XP`)}
+function xpEnd(){const n=SES.n||0,p=n?SES.ok/n:0,s=!n?0:p>=.9?3:p>=.7?2:1,v=lvlBar(),now=badges(),nb=now.filter((b,i)=>SES.bt0&&b.t>SES.bt0[i]);if(!n)return '';
+ return `<div class="endg">${s===3&&n>=10?confetti():''}<div class="stars" aria-label="${esc(T_(`${s} van 3 sterren`,`${s} of 3 stars`))}">${[0,1,2].map(i=>`<i class="${i<s?'on':''}" style="animation-delay:${i*.18}s">★</i>`).join('')}</div><div class="endx">+${SES.gain||0} XP</div><div class="endl"><span>${T_(`Niveau ${v.l}`,`Level ${v.l}`)}</span><span class="lvp"><i style="width:${v.p}%"></i></span><span>${v.l+1}</span></div></div>`+nb.map(b=>`<p class="cheer win">${b.e} ${T_('Nieuwe badge:','New badge:')} <b>${esc(b.n)}</b></p>`).join('')}
+function badges(){let run=0,mxr=0,prev='',gd=0;const ds=Object.keys(S.log).filter(d=>(S.log[d]||{}).n).sort(),G=xpGoal();for(const d of ds){run=prev&&addD(prev,1)===d?run+1:1;mxr=Math.max(mxr,run);prev=d;if(xpOf(S.log[d])>=G)gd++}
+ let kn=0,cb=0;ALL.forEach(w=>{const s=peek(w);if(!s||!s.s)return;if(s.b>=4)kn++;if(s.w>=3&&s.b>=3)cb++});const c=Object.values(S.log).reduce((a,L)=>a+(L.c||0),0);
+ return [['🔥',T_('Volhouder','On fire'),T_('dagen op rij','days in a row'),mxr,[3,7,30]],['🎯',T_('Doelpunt','Goal getter'),T_('keer dagdoel gehaald','daily goals reached'),gd,[1,7,30]],['💬',T_('Antwoordmachine','Answer machine'),T_('goede antwoorden','right answers'),c,[100,1000,5000]],['⚡',T_('Op dreef','On a roll'),T_('goed achter elkaar','right in a row'),best().run||0,[10,25,50]],['🏆',T_('Woordenschat','Treasure chest'),T_('woorden gekend','words known'),kn,[25,150,500]],['💪',T_('Comeback','Comeback'),T_('lastige woorden gewonnen','hard words won back'),cb,[5,25,100]],['🔎',T_('Speurneus','Detective'),T_('eigen woorden verzameld','own words collected'),S.my.filter(m=>m&&!m.x).length,[10,50,200]]].map(([e,n,u,v,g])=>{const t=g.filter(x=>v>=x).length;return {e,n,u,v,t,g:g[Math.min(t,2)]}})}
+function gamePanel(){const v=lvlBar(),B=badges(),TN=[T_('nog niet','not yet'),T_('brons','bronze'),T_('zilver','silver'),T_('goud','gold')];
+ return `<div class="gpan"><div class="gpl"><span class="lvb big"><b>${v.l}</b></span><div><h3>${esc(lvName(v.l))}</h3><span class="lvp"><i style="width:${v.p}%"></i></span><p>${num(v.x)} XP · ${T_(`nog ${v.left} XP tot niveau ${v.l+1}`,`${v.left} XP to level ${v.l+1}`)}</p></div></div><p class="gph">${T_('10 XP voor elk goed antwoord en 5 XP extra als een woord een bak omhoog gaat.','10 XP for every right answer, and 5 XP extra when a word moves up a box.')}</p><label class="gpq" for="xpg">${T_('Dagdoel','Daily goal')} <select id="xpg">${[100,300,600,1000,1500].map(q=>`<option value="${q}"${q===xpGoal()?' selected':''}>${q} XP</option>`).join('')}</select></label>
+ <h3 class="gpt">${T_('Badges','Badges')}</h3><div class="bdg">${B.map(b=>`<div class="bd t${b.t}"><span class="bde">${b.e}</span><b>${esc(b.n)}</b><small class="bdt">${TN[b.t]}</small><span class="lvp"><i style="width:${Math.min(100,Math.round(b.v/b.g*100))}%"></i></span><small>${num(b.v)}${b.t<3?' / '+num(b.g):''} ${esc(b.u)}</small></div>`).join('')}</div></div>`}
 let formTag=()=>'',formNote=()=>'',verbLine=()=>'';
 /* NL-ONLY START */
 /* ---------- verb forms of irregular verbs in the present tense: blijkt → blijken, heeft → hebben (Can, 16 Dec) ---------- */
@@ -1965,7 +1995,7 @@ function renderTop(){
  const days=rem?finDays(focus):0;
  const fin=rem?`${BY[focus[0]].label?esc(BY[focus[0]].label):'Thema '+BY[focus[0]].th} helemaal gezien rond ${fmt(addD(today(),days))} bij ${S.set.quota} nieuwe woorden per dag.`:`Alle woorden van week ${cw.n} heb je gezien. Herhalen blijft belangrijk.`;
  document.getElementById('today').innerHTML=`<h2>Vandaag · week ${cw.n}</h2>
-  <div class="nums"><div><b>${goal&&nw.length?'✓':nw.length||rem}</b><span>${goal&&nw.length?'dagdoel gehaald':nw.length?'nieuw vandaag':'nog nieuw deze week'}</span></div><div><b>${rN}</b><span>te herhalen${RP.miss.length?' ('+RP.miss.length+' recente fouten)':''}</span></div></div>
+  <div class="nums"><div><b>${goal&&nw.length?'✓':nw.length||rem}</b><span>${goal&&nw.length?T_('nieuwe woorden klaar voor vandaag','new words done for today'):nw.length?'nieuw vandaag':'nog nieuw deze week'}</span></div><div><b>${rN}</b><span>te herhalen${RP.miss.length?' ('+RP.miss.length+' recente fouten)':''}</span></div></div>
   <p class="from tline">${todayLine()}</p><div class="wprog"><span>Week ${cw.n}</span>${weekBadge(cw)}<span class="muted">${weekStats(cw).seen} gezien, ${weekStats(cw).lrn} geleerd van ${weekStats(cw).n}</span></div><p class="from">${nw.length?(goal?'Dagdoel van '+S.set.quota+' nieuwe woorden gehaald. Leren gaat door met '+nw.length+' extra uit: ':'Nieuw uit: ')+esc(src.join('; '))+'.':''} ${esc(fin)}</p>
   <div class="modes"><button class="go" data-a="study">${sN?'Leren · week '+cw.n+' ('+sN+')':rem?'Leren · meer nieuwe woorden':'Extra oefenen · week '+cw.n}</button><button class="go alt" data-a="review" ${rN||ALL.some(hard)?'':'disabled'}>${rN?'Herhalen ('+rS+')':'Herhalen · moeilijke woorden'}</button></div><p class="from" style="font-size:14px">Leren: nieuwe woorden en herhaling van deze week. Herhalen: alles wat vandaag terug moet komen, uit alle weken, plus je fouten van de laatste 7 dagen.</p>
   <label class="quota" for="quota">Nieuwe woorden per dag <select id="quota">${[10,15,20,25,30,40].map(q=>`<option${q===S.set.quota?' selected':''}>${q}</option>`).join('')}</select>
@@ -2102,7 +2132,7 @@ function renderProgress(){const t=today();let sn=0,kn=0;ALL.forEach(w=>{if(seen(
  for(let i=0;i<400;i++){const L=S.log[addD(t,-i)];if(L&&L.n)streak++;else if(i>0)break}
  const days=[];for(let i=27;i>=0;i--){const d=addD(t,-i),L=S.log[d];days.push({d,n:L?L.n:0})}const mx=Math.max(1,...days.map(x=>x.n));
  const weak=weakest();
- document.getElementById('p-voortgang').innerHTML=`<h2 class="sec">Voortgang</h2>${dailyPanel()}
+ document.getElementById('p-voortgang').innerHTML=`<h2 class="sec">Voortgang</h2>${gamePanel()}${dailyPanel()}
  <div class="kpis"><div><b>${sn}</b><span>van ${ALL.length} woorden gezien</span></div><div><b>${kn}</b><span>gekend (bak 4 of 5)</span></div><div><b>${n7?Math.round(c7/n7*100)+'%':'–'}</b><span>goed, laatste 7 dagen (${n7} vragen)</span></div><div><b>${streak}</b><span>dagen op rij geoefend</span></div><div><b>${dueWords().length}</b><span>nu te herhalen</span></div></div>
  ${weekPanel()}<div class="two" style="margin-top:26px"><div><h3 style="font-size:20px;margin-bottom:8px">Per lijst</h3>${LISTS.map(L=>{const s=listStats(L.id);return `<div class="pl"><span>${lname(L.id)} · ${esc(L.title)}</span><div class="bar"><i class="k" style="width:${s.known/s.n*100}%"></i><i class="l" style="width:${s.learn/s.n*100}%"></i></div><span class="n">${Math.round(s.known/s.n*100)}%</span></div>`}).join('')}<p class="muted">Donkerblauw is gekend, lichtblauw is aan het leren.</p></div>
  <div><h3 style="font-size:20px;margin-bottom:8px">Laatste 4 weken</h3><div class="heat">${days.map(x=>`<i title="${fmt(x.d)}: ${x.n} vragen" style="${x.n?`background:color-mix(in srgb,var(--blue) ${25+Math.round(x.n/mx*75)}%,transparent)`:''}${x.d===t?';outline:2px solid var(--or)':''}"></i>`).join('')}</div>
@@ -2115,6 +2145,7 @@ function renderPanel(){if(TAB==='oefen')renderPractice();else if(TAB==='plan')re
 function render(){renderTop();renderPanel();checkWeeks()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v;
  if(a==='tab')tab(b.dataset.t);
+ else if(a==='lvlgo'){tab('voortgang');document.getElementById('p-voortgang').scrollIntoView({block:'start'})}
  else if(a==='say')say(b.dataset.s,+b.dataset.r||0);
  else if(a==='today'||a==='study')startStudy();
  else if(a==='review')startReview();
@@ -2162,6 +2193,7 @@ document.addEventListener('submit',e=>{const id=e.target.id;if(['tform','zform',
  else if(id==='trform'){const i=document.getElementById('trin');const q=i.value;i.value='';doTranslate(q)}
  else if(id==='tokform'){const v=document.getElementById('tokin').value.trim();if(v){try{localStorage.setItem(TK,v)}catch(e){}renderProgress();syncNow()}}});
 document.addEventListener('change',e=>{const t=e.target;
+ if(t.id==='xpg'){S.set.xpg=+t.value;dirty();renderTop();renderProgress()}
  if(t.id==='quota'){S.set.quota=+t.value;dirty(null,null,true);renderTop()}
  else if(t.id==='autos'){S.set.speak=t.checked;dirty(null,null,true)}
  else if(t.id==='gsrc'){GSRC=t.value;renderGame()}
