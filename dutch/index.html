@@ -1616,11 +1616,12 @@ function enLem(t){t=String(t).toLowerCase();const o=new Set([t]);(ENX.get(t)||[]
  if(/ies$/.test(t)||/ied$/.test(t)||/ier$/.test(t))a(t.slice(0,-3)+'y');if(/s$/.test(t)&&!/ss$/.test(t))a(t.slice(0,-1));if(/(s|x|z|ch|sh|o)es$/.test(t))a(t.slice(0,-2));if(/ves$/.test(t)){a(t.slice(0,-3)+'f');a(t.slice(0,-3)+'fe')}
  const m=t.match(/^(.{2,})(ed|ing|er|est)$/);if(m){a(m[1]);a(m[1]+'e');if(/(.)\1$/.test(m[1]))a(m[1].slice(0,-1))}if(/ly$/.test(t))a(t.slice(0,-2));return o}
 const ENSTOP=new Set('to the a an of be is are was in on at by up out off as for with about over into from it its this that very some any not no or and one someone something oneself somebody sb sth etc more most than away down back upon onto through your his her their my'.split(' ')),ENLIGHT=new Set('make get have do go take give put let come keep set become bring turn fall'.split(' '));
-/* does the English translation of a sentence contain one of the meanings of this word? */
-function enGloss(w){const b=String(w.base).toLowerCase(),g=[w.enEN||w.en];if(TL==='en')g.push(w.enD);const inf=VT[b]?b:'';if(DICT&&DICT.nl){const e=DICT.nl[b]||(inf&&DICT.nl[inf]);if(e)g.push(e.split('|').pop())}
- return g.join(';').toLowerCase().split(/[;,\/()]| or /).map(x=>(x.match(/[a-z']+/g)||[])).filter(x=>x.length)}
+/* does the English translation of a sentence contain the meaning shown on the card? Notes in brackets do not count */
+const ENPART=/^(up|out|off|down|away|back|over)$/;
+const enSplit=g=>String(g||'').toLowerCase().replace(/’/g,"'").replace(/\([^)]*\)/g,' ').split(/[;,\/]| or /).map(x=>(x.match(/[a-z']+/g)||[])).filter(x=>x.length);
+function enGloss(w){return enSplit(TL==='en'?w.enD:w.enEN||w.en)}
 function enHas(gl,en){const T=new Set();(String(en).toLowerCase().replace(/’/g,"'").match(/[a-z']+/g)||[]).forEach(t=>enLem(t).forEach(x=>T.add(x)));const hit=x=>[...enLem(x)].some(y=>T.has(y));
- return gl.some(ws=>{const c=ws.filter(x=>!ENSTOP.has(x)),h=c.filter(x=>!ENLIGHT.has(x));return h.length?h.some(hit):c.length?ws.filter(x=>x!=='to').every(hit):ws.length===1&&hit(ws[0])})}
+ return gl.some(ws=>{const c=ws.filter(x=>!ENSTOP.has(x)),h=c.filter(x=>!ENLIGHT.has(x));return h.length?h.every(hit)&&ws.filter(x=>ENPART.test(x)).every(hit):c.length?ws.filter(x=>x!=='to').every(hit):ws.length===1&&hit(ws[0])})}
 /* spellings of plural and -e / -er / -st forms */
 function nlInfl(b,noun){const o=new Set(),v=/([aeou])\1([^aeiou])$/.test(b)?b.replace(/([aeou])\1([^aeiou])$/,'$1$2'):/(^|[^aeiou])[aeiou][^aeiouwjxy]$/.test(b)?b+b.slice(-1):b,z=x=>x.replace(/f$/,'v').replace(/s$/,'z');
  for(const s of new Set([b,v,z(b),z(v)])){if(noun){o.add(s+'en');o.add(s+'n')}else{o.add(s+'e');o.add(s+'er');o.add(s+'ere')}}
@@ -1630,22 +1631,28 @@ function tatForms(w){const b=String(w.base).toLowerCase(),k=b+'|'+w.pos;if(TATF.
  TATF.set(k,o);return o}
 function tatMatch(w,tok){return tatForms(w).has(String(tok).toLowerCase())}
 /* 2 = surely this word (the translation has its meaning), 1 = no sign of another word, 0 = probably another word (wijs = wise, not wijzen) */
-function tatFit(w,tok,en,nl){const t=String(tok).toLowerCase(),b=String(w.base).toLowerCase();if(!tatMatch(w,t))return 0;if(enHas(enGloss(w),en))return 2;if(AMB.has(t)||(t!==b&&DICT.nl[t]!=null)||(w.art&&t!==b&&VT[t]))return 0;
- const c=VT[b]?b:vCore(w),v=c&&VT[c];if(v&&!v.sep&&nl){const p=String(nl).toLowerCase().match(/[a-zà-ÿ]+(?=\s*(?:[.,;:!?"”]|$))/g)||[];if(p.some(x=>x!==t&&VT[x+c]&&VT[x+c].sep===x))return 0}return 1}
-/* sentences saved by an older version are checked once, as soon as the verb table is there */
-function tatOf(w){const e=TAT[String(w.base).toLowerCase()];if(!e||!Array.isArray(e.s))return [];if(e.v===2)return e.s;if(!vtLoad()){loadDict();return []}
- e.s=e.s.filter(x=>x&&x.a&&x.s&&tatFit(w,x.a,x.en,String(x.s).replace('___',x.a)));e.v=2;if(e.s.length<3)e.t=0;tatSave();return e.s}
-async function tatFetch(w){const b=String(w.base).toLowerCase();if(!navigator.onLine||b.length<2)return false;await loadDict();if(!vtLoad()||(/\s/.test(b)&&!(/^zich \S+$/.test(b)&&vCore(w))))return false;tatOf(w);const old=TAT[b];if(old&&Date.now()-old.t<30*864e5)return false;
+/* strict (Can, 24 Dec): the translation must show the meaning on the card, for every word. No rude sentences either. */
+const RUDE=/\b(retard(s|ed)?|fuck\w*|motherf\w*|shit\w*|bullshit|bitch\w*|cunts?|whores?|sluts?|assholes?|bastards?|nigg\w*|fag(got)?s?|dick(head)?s?|pussy|wank\w*|rap(e[ds]?|ists?|ing)|kanker\w*|tering\w*|tyfus\w*|kut\w*|hoer(en)?|klootza\w*|neuk\w*|mongool|mongolen|flikkers?|lul(len)?|godverdomme|verkracht\w*)\b/i;
+function tatFit(w,tok,en,nl){const t=String(tok).toLowerCase();if(RUDE.test(en)||(nl&&RUDE.test(nl)))return 0;if(!tatMatch(w,t)||!enHas(enGloss(w),en)||tatSplit(w,t,nl))return 0;return 2}
+/* the word is only half of a separable verb here: "kwam … terecht" is terechtkomen, "kwam … aan" is not komen */
+function tatSplit(w,t,nl){if(!nl)return false;const k=String(nl).toLowerCase().match(/[a-zà-ÿ]+/g)||[],b=String(w.base).toLowerCase(),c=VT[b]?b:vCore(w),v=c&&VT[c];
+ if(v&&!v.sep){const p=String(nl).toLowerCase().match(/[a-zà-ÿ]+(?=\s*(?:[.,;:!?"”]|$))/g)||[];return p.some(x=>x!==t&&VT[x+c]&&VT[x+c].sep===x)}
+ return w.pos!=='v'&&k.some(x=>x!==t&&(VTI.get(x)||[]).some(h=>VT[t+h[0]]&&VT[t+h[0]].sep===t))}
+/* saved sentences are checked against the meaning on this card (two cards can share a word but not a meaning, and a meaning can be edited) */
+const TATM=new Map();function tatHint(w){return String((TL==='en'?w.enD:w.enEN||w.en)||'')}
+function tatOf(w){const b=String(w.base).toLowerCase(),e=TAT[b];if(!e||!Array.isArray(e.s))return [];if(!vtLoad()){loadDict();return []}
+ const k=b+'|'+w.pos+'|'+tatHint(w),m=TATM.get(k);if(m&&m.s===e.s)return m.r;const r=e.s.filter(x=>x&&x.a&&x.s&&tatFit(w,x.a,x.en,String(x.s).replace('___',x.a))).slice(0,10);TATM.set(k,{s:e.s,r});return r}
+const tatHas=(w,e)=>!!e&&e.v===3&&(e.h||[]).includes(tatHint(w))&&Date.now()-e.t<30*864e5;
+async function tatFetch(w){const b=String(w.base).toLowerCase();if(!navigator.onLine||b.length<2)return false;await loadDict();if(!vtLoad()||(/\s/.test(b)&&!(/^zich \S+$/.test(b)&&vCore(w))))return false;const old=TAT[b];if(tatHas(w,old))return false;
  const q=w.pos==='v'||VT[b]||/\s/.test(b)?[...tatForms(w)].map(x=>'='+x).join('|'):b;
- const r=await tm(fetch('https://api.tatoeba.org/v1/sentences?lang=nld&q='+encodeURIComponent(/\|/.test(q)?'('+q+')':q)+'&trans:lang=eng&showtrans:lang=eng&sort=random&word_count=4-16&limit=60'));if(!r.ok)throw new Error('tat '+r.status);const j=await r.json();const out=[];
- for(const x of (j.data||[])){const tr=(x.translations||[]).find(t=>t.lang==='eng'&&t.is_direct!==false);if(!tr||!x.text)continue;const toks=x.text.match(/[A-Za-zÀ-ÿ'-]+/g)||[];const hit=toks.filter(t=>tatMatch(w,t));if(hit.length!==1)continue;const fit=tatFit(w,hit[0],tr.text,x.text);if(!fit)continue;
+ const r=await tm(fetch('https://api.tatoeba.org/v1/sentences?lang=nld&q='+encodeURIComponent(/\|/.test(q)?'('+q+')':q)+'&trans:lang=eng&showtrans:lang=eng&sort=random&word_count=4-16&limit=100'));if(!r.ok)throw new Error('tat '+r.status);const j=await r.json();const out=[];
+ for(const x of (j.data||[])){const tr=(x.translations||[]).find(t=>t.lang==='eng'&&t.is_direct!==false);if(!tr||!x.text)continue;const toks=x.text.match(/[A-Za-zÀ-ÿ'-]+/g)||[];const hit=toks.filter(t=>tatMatch(w,t));if(hit.length!==1)continue;if(!tatFit(w,hit[0],tr.text,x.text))continue;
   const re=new RegExp('(^|[^A-Za-zÀ-ÿ])'+hit[0].replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?=$|[^A-Za-zÀ-ÿ])');const s=x.text.replace(re,'$1___');if(s.split('___').length!==2)continue;
-  out.push({s,a:hit[0].toLowerCase(),en:tr.text,src:'t',id:x.id,f:fit})}
- const sure=out.filter(x=>x.f===2),pick=(sure.length>=4?sure:[...sure,...out.filter(x=>x.f!==2)]).slice(0,10).map(({f,...x})=>x);
- const keep=(old&&old.s||[]).filter(x=>!pick.some(y=>y.id===x.id||y.s===x.s));
- TAT[b]={t:Date.now(),v:2,s:[...pick,...keep].slice(0,10)};tatSave();return true}
+  out.push({s,a:hit[0].toLowerCase(),en:tr.text,src:'t',id:x.id});if(out.length>=10)break}
+ const keep=(old&&old.s||[]).filter(x=>!out.some(y=>y.id===x.id||y.s===x.s));
+ TAT[b]={t:Date.now(),v:3,h:[...new Set([...(old&&old.v===3&&old.h||[]),tatHint(w)])].slice(-4),s:[...out,...keep].slice(0,24)};tatSave();return true}
 const TATQ=[];let TATN=0,TATBUSY=false;
-function tatWant(w){const e=w&&TAT[String(w.base).toLowerCase()];if(!w||(e&&e.v===2&&e.t))return;if(sentOf(w).length>=10)return;if(!TATQ.includes(w))TATQ.push(w)}
+function tatWant(w){const e=w&&TAT[String(w.base).toLowerCase()];if(!w||tatHas(w,e))return;if(sentOf(w).length>=10)return;if(!TATQ.includes(w))TATQ.push(w)}
 async function tatPump(){if(TATBUSY||!navigator.onLine||TATN>=80)return;TATBUSY=true;try{while(TATQ.length&&TATN<80&&navigator.onLine){const w=TATQ.shift();try{if(await tatFetch(w)){TATN++;await new Promise(r=>setTimeout(r,2500))}}catch(e){break}}}finally{TATBUSY=false}}
 function tatPlan(){try{const t=today();const mist=new Set(S.mist.filter(x=>x.t>=addD(t,-7)).map(x=>x.l+':'+x.i));
  ALL.filter(w=>w.list==='MY').forEach(tatWant);ALL.filter(w=>mist.has(w.list+':'+w.i)).forEach(tatWant);ALL.filter(w=>inWeek(w.list)).forEach(tatWant);dueWords().slice(0,40).forEach(tatWant);tatPump()}catch(e){}}
