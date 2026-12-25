@@ -4,7 +4,7 @@ export const KEY = "sb_publishable_mBtItiqhPhx53wZwRVLeAQ__W6AAH80"; // public b
 
 export class ApiError extends Error {}
 
-export async function api(action, data = {}, jwt) {
+export async function api(action, data = {}, jwt, asBlob = false) {
   const headers = { "Content-Type": "application/json", apikey: KEY };
   if (jwt) headers.Authorization = "Bearer " + jwt;
   let res;
@@ -17,6 +17,7 @@ export async function api(action, data = {}, jwt) {
   } catch {
     throw new ApiError("network");
   }
+  if (res.ok && asBlob) return res.blob();
   const body = await res.json().catch(() => ({}));
   if (!res.ok) throw new ApiError(body.error || "server");
   return body;

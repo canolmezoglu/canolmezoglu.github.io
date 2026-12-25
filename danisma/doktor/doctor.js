@@ -40,6 +40,7 @@ const i18n = makeI18n({
     question: "Sorusu",
     files: "Dosyalar",
     noFiles: "Dosya eklenmemiş",
+    open: "Aç",
     aiNone: "Hasta dosyasının yapay zekaya gönderilmesine izin vermedi. Bu dosyayı yalnızca siz inceleyebilirsiniz.",
     aiRunning: "Yapay zeka dosyayı okuyor. Genellikle 1–2 dakika sürer; sayfa kendiliğinden yenilenir.",
     aiStart: "Taslak hazırla",
@@ -139,6 +140,7 @@ const i18n = makeI18n({
     question: "Question",
     files: "Files",
     noFiles: "No files attached",
+    open: "Open",
     aiNone: "The patient did not agree to AI reading this file. Only you can review it.",
     aiRunning: "AI is reading the file. This usually takes 1–2 minutes; the page updates by itself.",
     aiStart: "Prepare draft",
@@ -233,7 +235,7 @@ async function auth(grant, body) {
 }
 
 let refreshing = null;
-async function call(action, data) {
+async function call(action, data, asBlob) {
   let s = store.get();
   if (!s) throw new ApiError("unauthorized");
   if (Date.now() > s.until) {
@@ -246,7 +248,7 @@ async function call(action, data) {
     }
     s = store.get();
   }
-  return api(action, data, s.access);
+  return api(action, data, s.access, asBlob);
 }
 
 function fail(box, e) {
@@ -431,7 +433,7 @@ function drawCase() {
     el("h3", {}, t("files")),
     files.length
       ? el("ul", { class: "files" }, files.map((f) =>
-          el("li", {}, el("a", { href: f.url, target: "_blank", rel: "noopener noreferrer" }, f.name))))
+          el("li", {}, el("span", {}, f.name), el("button", { type: "button", onclick: () => openFile(f) }, t("open")))))
       : el("p", { class: "hint" }, t("noFiles")));
 
   drawAi();
@@ -508,6 +510,20 @@ function drawCard(i) {
       el("button", { type: "button", class: "reject", "aria-pressed": String(rejected), onclick: () => set("rejected") },
         rejected ? "✕ " + t("rejected") : t("reject"))));
   return node;
+}
+
+async function openFile(f) {
+  const tab = window.open("", "_blank"); // must happen during the click, or browsers block it
+  try {
+    const blob = await call("file", { id: f.id }, true);
+    const url = URL.createObjectURL(new Blob([blob], { type: f.mime === "text/plain" ? "text/plain;charset=utf-8" : f.mime }));
+    if (tab) tab.location.replace(url);
+    else location.assign(url);
+    setTimeout(() => URL.revokeObjectURL(url), 10 * 60 * 1000);
+  } catch (e) {
+    tab?.close();
+    fail($("#caseerror"), e);
+  }
 }
 
 async function analyse(confirmFirst) {
