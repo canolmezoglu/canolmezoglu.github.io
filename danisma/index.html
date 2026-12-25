@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; connect-src https://nvvclaaprgxdwmuyccsd.supabase.co; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#14495c">
+<title>Onkoloji Danışma – Uzm. Dr. Ali Ölmezoğlu</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="app.css">
+<script type="module" src="patient.js"></script>
+</head>
+<body>
+<header class="top">
+  <div><strong>Uzm. Dr. Ali Ölmezoğlu</strong><span data-t="specialty">Radyasyon Onkolojisi</span></div>
+  <div class="top-actions">
+    <button type="button" data-lang="tr" lang="tr">TR</button>
+    <button type="button" data-lang="en" lang="en">EN</button>
+  </div>
+</header>
+<main>
+
+<section data-view="form">
+  <h1 data-t="title"></h1>
+  <p class="lead" data-t="lead"></p>
+  <ol class="steps">
+    <li><span data-t="step1"></span></li>
+    <li><span data-t="step2"></span></li>
+    <li><span data-t="step3"></span></li>
+  </ol>
+  <p class="note" data-t="emergency"></p>
+
+  <form id="form" novalidate>
+    <div class="field">
+      <label for="name" data-t="name"></label>
+      <input id="name" type="text" maxlength="120" autocomplete="name" required>
+    </div>
+    <div class="field">
+      <label for="contact" data-t="contact"></label>
+      <input id="contact" type="text" maxlength="200" autocomplete="tel">
+      <span class="hint" data-t="contactHint"></span>
+    </div>
+    <div class="row">
+      <div class="field">
+        <label for="age" data-t="age"></label>
+        <input id="age" type="number" min="0" max="120" inputmode="numeric">
+      </div>
+      <div class="field">
+        <label for="sex" data-t="sex"></label>
+        <select id="sex">
+          <option value="" data-t="choose"></option>
+          <option value="female" data-t="female"></option>
+          <option value="male" data-t="male"></option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label for="diagnosis" data-t="diagnosis"></label>
+      <textarea id="diagnosis" rows="3" maxlength="6000" data-tp="diagnosisPh"></textarea>
+    </div>
+    <div class="field">
+      <label for="treatments" data-t="treatments"></label>
+      <textarea id="treatments" rows="3" maxlength="6000" data-tp="treatmentsPh"></textarea>
+    </div>
+    <div class="field">
+      <label for="question" data-t="question"></label>
+      <textarea id="question" rows="4" maxlength="6000" data-tp="questionPh" required></textarea>
+    </div>
+    <div class="field">
+      <span class="label" data-t="files"></span>
+      <label class="drop" id="drop">
+        <input id="files" type="file" multiple accept=".pdf,.txt,image/*">
+        <b data-t="filesPick"></b>
+        <span class="hint" data-t="filesHint"></span>
+      </label>
+      <ul class="files" id="filelist"></ul>
+    </div>
+    <div class="trap" aria-hidden="true"><input id="website" type="text" tabindex="-1" autocomplete="off"></div>
+
+    <div class="consent">
+      <label class="check">
+        <input id="consent_store" type="checkbox">
+        <span data-t="consentStore"></span>
+      </label>
+      <label class="check">
+        <input id="consent_ai" type="checkbox">
+        <span data-t="consentAi"></span>
+      </label>
+      <details>
+        <summary data-t="privacyTitle"></summary>
+        <div>
+          <p data-t="privacy1"></p>
+          <p data-t="privacy2"></p>
+          <p data-t="privacy3"></p>
+          <p data-t="privacy4"></p>
+        </div>
+      </details>
+    </div>
+
+    <p class="error" id="error" role="alert" hidden></p>
+    <button class="primary" id="send" type="submit" data-t="send"></button>
+  </form>
+</section>
+
+<section data-view="sent" hidden>
+  <h1 data-t="sentTitle"></h1>
+  <p class="lead" data-t="sentLead"></p>
+  <div class="panel">
+    <h2 data-t="linkTitle"></h2>
+    <p class="linkbox" id="link"></p>
+    <div class="actions">
+      <button class="primary" type="button" id="copylink" data-t="copyLink"></button>
+      <a class="button" id="openlink" data-t="openLink"></a>
+    </div>
+    <p class="hint" data-t="linkHint"></p>
+  </div>
+</section>
+
+<section data-view="status" hidden>
+  <h1 id="statustitle"></h1>
+  <p class="lead" id="statuslead"></p>
+  <div class="panel" id="replypanel" hidden>
+    <p class="letter" id="reply"></p>
+    <p class="hint" id="replydate"></p>
+  </div>
+  <p class="note" id="replynote" data-t="replyNote" hidden></p>
+  <div class="actions">
+    <button type="button" id="refresh" data-t="refresh"></button>
+    <button type="button" class="danger" id="withdraw" data-t="withdraw"></button>
+  </div>
+  <p class="error" id="statuserror" role="alert" hidden></p>
+</section>
+
+<section data-view="gone" hidden>
+  <h1 id="gonetitle"></h1>
+  <p class="lead"><a href="./" id="again" data-t="newRequest"></a></p>
+</section>
+
+</main>
+</body>
+</html>

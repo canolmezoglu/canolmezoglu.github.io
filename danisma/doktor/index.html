@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://nvvclaaprgxdwmuyccsd.supabase.co; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#14495c">
+<title>Doktor paneli – Onkoloji Danışma</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../app.css">
+<script type="module" src="doctor.js"></script>
+</head>
+<body>
+<header class="top">
+  <div><strong data-t="panel"></strong><span id="who"></span></div>
+  <div class="top-actions">
+    <button type="button" data-lang="tr" lang="tr">TR</button>
+    <button type="button" data-lang="en" lang="en">EN</button>
+    <button type="button" id="logout" data-t="logout" hidden></button>
+  </div>
+</header>
+<main id="main">
+
+<section data-view="login" hidden>
+  <h1 data-t="loginTitle"></h1>
+  <form id="login" novalidate>
+    <div class="field">
+      <label for="l_email" data-t="email"></label>
+      <input id="l_email" type="email" autocomplete="username">
+    </div>
+    <div class="field">
+      <label for="l_pass" data-t="password"></label>
+      <input id="l_pass" type="password" autocomplete="current-password">
+    </div>
+    <p class="error" id="l_error" role="alert" hidden></p>
+    <button class="primary" data-t="login"></button>
+  </form>
+  <p><a href="#kurulum" data-t="haveCode"></a></p>
+</section>
+
+<section data-view="setup" hidden>
+  <h1 data-t="setupTitle"></h1>
+  <p class="lead" data-t="setupLead"></p>
+  <form id="setup" novalidate>
+    <div class="field">
+      <label for="s_code" data-t="code"></label>
+      <input id="s_code" type="text" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="field">
+      <label for="s_name" data-t="yourName"></label>
+      <input id="s_name" type="text" autocomplete="name">
+    </div>
+    <div class="field">
+      <label for="s_email" data-t="email"></label>
+      <input id="s_email" type="email" autocomplete="username">
+    </div>
+    <div class="field">
+      <label for="s_pass" data-t="newPassword"></label>
+      <input id="s_pass" type="password" autocomplete="new-password">
+      <span class="hint" data-t="passHint"></span>
+    </div>
+    <p class="error" id="s_error" role="alert" hidden></p>
+    <button class="primary" data-t="createAccount"></button>
+  </form>
+  <p><a href="#" data-t="haveAccount"></a></p>
+</section>
+
+<section data-view="list" hidden>
+  <h1 data-t="requests"></h1>
+  <p class="note" id="nokey" data-t="noKeyBanner" hidden></p>
+  <p class="error" id="listerror" role="alert" hidden></p>
+  <ul class="list" id="cases"></ul>
+  <p class="lead" id="empty" data-t="empty" hidden></p>
+  <div class="actions">
+    <button type="button" id="copyform" data-t="copyForm"></button>
+    <button type="button" id="reload" data-t="refresh"></button>
+  </div>
+</section>
+
+<section data-view="case" hidden>
+  <div class="actions"><a class="button" href="#" data-t="back"></a></div>
+  <div id="casehead"></div>
+  <p class="error" id="caseerror" role="alert" hidden></p>
+  <div class="split">
+    <div>
+      <div id="said" class="panel"></div>
+      <div id="ai"></div>
+    </div>
+    <div class="sticky">
+      <div class="panel">
+        <h2 data-t="letterTitle"></h2>
+        <p class="hint" id="letterhint"></p>
+        <textarea id="letter" aria-labelledby="letterhint" maxlength="20000"></textarea>
+        <button type="button" id="rebuild" data-t="rebuild" hidden></button>
+        <p class="hint" id="savestate" role="status"></p>
+        <button type="button" class="primary" id="sendreply"></button>
+        <p class="good" id="sentnote" hidden></p>
+        <div class="actions">
+          <button type="button" id="copyletter" data-t="copyLetter"></button>
+          <a class="button" id="whatsapp" target="_blank" rel="noopener noreferrer" data-t="notify" hidden></a>
+        </div>
+      </div>
+      <button type="button" class="danger" id="remove" data-t="remove"></button>
+    </div>
+  </div>
+</section>
+
+</main>
+</body>
+</html>
