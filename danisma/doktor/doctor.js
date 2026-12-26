@@ -56,6 +56,12 @@ const i18n = makeI18n({
     why: "Gerekçe",
     evidence: "Dayanak (doğrulayın)",
     caveat: "Dikkat",
+    sources: "Kaynaklar",
+    noSource: "Kütüphanede bu maddeyi doğrudan destekleyen kaynak bulunamadı.",
+    libUsed: "Numaralı kaynaklar açık erişimli (CC BY) kılavuz ve çalışmalardan gelir. NCCN bu kütüphanede yoktur.",
+    libOff: "Kaynak kütüphanesine bu taslakta ulaşılamadı; öneriler kaynak kontrolü olmadan hazırlandı.",
+    kb_guideline: "Kılavuz", kb_trial: "Randomize çalışma", kb_meta: "Meta-analiz",
+    openPaper: "Makaleyi aç",
     patientText: "Hastaya yazılacak metin",
     approve: "Onayla", approved: "Onaylandı", reject: "Reddet", rejected: "Reddedildi",
     letterTitle: "Hastaya yanıt",
@@ -156,6 +162,12 @@ const i18n = makeI18n({
     why: "Why",
     evidence: "Evidence (verify)",
     caveat: "Watch for",
+    sources: "Sources",
+    noSource: "The library had no passage that directly supports this point.",
+    libUsed: "Numbered sources come from open-access (CC BY) guidelines and studies. NCCN is not in this library.",
+    libOff: "The source library could not be reached for this draft, so these points were not checked against sources.",
+    kb_guideline: "Guideline", kb_trial: "Randomised trial", kb_meta: "Meta-analysis",
+    openPaper: "Open the paper",
     patientText: "Text for the patient",
     approve: "Approve", approved: "Approved", reject: "Reject", rejected: "Rejected",
     letterTitle: "Answer to the patient",
@@ -468,12 +480,30 @@ function drawAi() {
       el("table", { class: "facts" }, el("tbody", {}, a.key_facts.map((f) =>
         el("tr", {}, el("td", {}, f.label), el("td", {}, f.value), el("td", {}, f.source))))),
       el("p", { class: "hint" }, t("summaryHint"))));
-    out.push(el("div", {}, el("h2", {}, t("cardsTitle")), el("p", { class: "hint" }, t("cardsHint"))));
+    const lib = a.library?.status;
+    out.push(el("div", {}, el("h2", {}, t("cardsTitle")), el("p", { class: "hint" }, t("cardsHint")),
+      lib === "used" && el("p", { class: "hint" }, t("libUsed")),
+      lib === "unavailable" && el("p", { class: "note" }, t("libOff"))));
     a.cards.forEach((_, i) => out.push(drawCard(i)));
     out.push(el("div", { class: "actions" }, button("aiAgain", true)));
   }
   box.className = "said";
   box.replaceChildren(...out);
+}
+
+// The exact passages the draft relied on, so a claim can be checked without leaving the page.
+function drawSources(card) {
+  const lib = cur.c.analysis.library;
+  if (lib?.status !== "used") return null;
+  const list = lib.passages.filter((p) => card.sources.includes(p.n));
+  if (!list.length) return el("p", { class: "hint" }, t("noSource"));
+  return el("details", { class: "sources" },
+    el("summary", {}, `${t("sources")} (${list.length})`),
+    list.map((p) => el("div", {},
+      el("p", {}, el("b", {}, `[${p.n}] ${p.title}`)),
+      el("p", { class: "hint" }, [t("kb_" + p.kind), p.journal, p.year].filter(Boolean).join(" · ")),
+      el("blockquote", {}, p.body),
+      el("a", { href: "https://pmc.ncbi.nlm.nih.gov/articles/" + encodeURIComponent(p.doc_id) + "/", target: "_blank", rel: "noopener noreferrer" }, t("openPaper")))));
 }
 
 function drawCard(i) {
@@ -495,6 +525,7 @@ function drawCard(i) {
       el("span", { class: "tag " + ({ high: "ok", low: "no" }[card.confidence] ?? "warn") }, label("c_" + card.confidence))),
     el("h3", {}, card.title),
     !rejected && el("dl", {}, part("why", card.rationale), part("evidence", card.evidence), part("caveat", card.caveat)),
+    !rejected && drawSources(card),
     !rejected && el("div", { class: "field" },
       el("label", { for: "txt" + i }, t("patientText")),
       el("textarea", {

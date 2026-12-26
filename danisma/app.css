@@ -190,6 +190,9 @@ dl.said { gap: 2px; margin: 0; }
 .card dl { margin: 0; display: grid; gap: 10px; font-size: .97rem; }
 .card dt { font-weight: 600; font-size: .88rem; color: var(--muted); }
 .card dd { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+.sources { font-size: .95rem; }
+.sources p { margin: 0; }
+.sources blockquote { margin: 0; padding: 10px 14px; border-left: 3px solid var(--line); background: var(--bg); white-space: pre-line; overflow-wrap: anywhere; max-height: 18em; overflow-y: auto; }
 .card .field { background: var(--bg); border-radius: 8px; padding: 12px; }
 .approve[aria-pressed="true"] { background: var(--ok); border-color: var(--ok); color: #fff; }
 .reject[aria-pressed="true"] { background: var(--no); border-color: var(--no); color: #fff; }
